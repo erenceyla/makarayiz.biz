@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -133,17 +133,6 @@
       align-items: center;
     }
     .chip button { background: none; border: 0; color: var(--muted); cursor: pointer; }
-    .toggle {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255, 77, 90, 0.12);
-      border: 1px solid rgba(255, 77, 90, 0.35);
-    }
     .box {
       margin-top: 12px;
       padding: 22px 14px;
@@ -177,6 +166,32 @@
       min-height: 44px;
     }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+    .stealth-troll {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      opacity: 0.26;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: opacity 0.2s ease;
+    }
+    .stealth-troll.armed {
+      opacity: 0.85;
+      color: var(--red);
+      background: rgba(255, 77, 90, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -195,7 +210,7 @@
     <section class="card">
       <div class="stage"><div class="sleigh">🦌🛷🎅🎄✨🔔🧝</div></div>
       <h1>YILBAŞI ÇEKİLİŞİ v2.0</h1>
-      <p class="sub">Gizli perde açıkken çekiliş yapılır; Troll Mod aktifse her kura Eren'e çıkar.</p>
+      <p class="sub">Önce adını seç, sonra gizli kura çek; sıradaki kişiye geçince perde iner.</p>
     </section>
 
     <section class="card">
@@ -205,14 +220,6 @@
         <button class="btn btn-ghost" id="resetAllBtn" type="button">Tümünü Sıfırla</button>
       </form>
       <div class="chips" id="chips"></div>
-
-      <label class="toggle">
-        <span>
-          <strong>Troll Mod</strong><br />
-          <small class="meta">Açıkken her çekilişte Eren çıkar; kapatınca otomatik sıfırlanır.</small>
-        </span>
-        <input id="trollToggle" type="checkbox" checked style="width:20px;height:20px;" />
-      </label>
     </section>
 
     <section class="card">
@@ -222,7 +229,7 @@
       </div>
 
       <div class="box" id="resultBox">
-        <div class="meta" id="status">Perde kapalı — katılımcıyı seçip kura çek.</div>
+        <div class="meta" id="status">Adım 1: Açılır listeden kendini seç.</div>
         <div class="curtain" id="curtain">🎁🔒🎁</div>
         <div class="winner" id="winner" style="display:none;">---</div>
         <div class="meta" id="detail"></div>
@@ -230,6 +237,11 @@
           <button class="btn btn-gold" id="revealBtn" type="button" style="display:none;">Sonucu Göster</button>
           <button class="btn btn-ghost" id="nextBtn" type="button" style="display:none;">Sıradaki Kişiye Geç (Gizle)</button>
         </div>
+      </div>
+
+      <div class="foot">
+        <span>makarayiz.biz • v2.0</span>
+        <button class="stealth-troll armed" id="stealthTrollBtn" type="button" title="Gizli mod">troll: on</button>
       </div>
     </section>
   </div>
@@ -247,13 +259,14 @@
     let names = [...initialNames];
     let remainingTargets = [];
     let currentDraw = null;
+    let trollOn = true;
     let trollCounter = 0;
     let soundOn = true;
     let audioCtx = null;
 
     const chipsEl = document.getElementById("chips");
     const pickerSelect = document.getElementById("pickerSelect");
-    const trollToggle = document.getElementById("trollToggle");
+    const stealthTrollBtn = document.getElementById("stealthTrollBtn");
     const resultBox = document.getElementById("resultBox");
     const statusEl = document.getElementById("status");
     const curtainEl = document.getElementById("curtain");
@@ -328,8 +341,9 @@
       }
     }
 
-    function hideResultPanel(msg = "Perde kapalı — sıradaki kişi kura çekebilir.") {
+    function hideResultPanel(msg = "Adım 1: Açılır listeden kendini seç.", clearPicker = true) {
       currentDraw = null;
+      if (clearPicker) pickerSelect.value = "";
       resultBox.classList.remove("rolling");
       curtainEl.style.display = "block";
       curtainEl.textContent = "🎁🔒🎁";
@@ -343,8 +357,14 @@
 
     function renderLists() {
       chipsEl.innerHTML = "";
-      const prev = pickerSelect.value;
       pickerSelect.innerHTML = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "— Önce kendini seç —";
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      pickerSelect.appendChild(placeholder);
 
       names.forEach((n, idx) => {
         const chip = document.createElement("span");
@@ -353,19 +373,23 @@
         chip.querySelector("button").onclick = () => {
           names.splice(idx, 1);
           remainingTargets = [...names];
-          hideResultPanel("Liste değişti — perde sıfırlandı.");
+          hideResultPanel("Liste değişti — yeniden kendini seç.");
           renderLists();
         };
         chipsEl.appendChild(chip);
 
         const opt = document.createElement("option");
         opt.value = n;
-        opt.textContent = `Çeken: ${n}`;
+        opt.textContent = n;
         pickerSelect.appendChild(opt);
       });
-
-      if (names.includes(prev)) pickerSelect.value = prev;
     }
+
+    pickerSelect.onchange = () => {
+      if (!pickerSelect.value) return;
+      hideResultPanel(`Seçilen: ${pickerSelect.value} — şimdi 'Gizli Kura Çek'e bas.`, false);
+      playSleighBell();
+    };
 
     document.getElementById("form").onsubmit = (e) => {
       e.preventDefault();
@@ -376,18 +400,19 @@
       remainingTargets = [...names];
       inp.value = "";
       playSleighBell();
-      hideResultPanel("Yeni kişi eklendi — perde sıfırlandı.");
+      hideResultPanel("Yeni kişi eklendi — önce kendini seç.");
       renderLists();
     };
 
-    trollToggle.onchange = () => {
+    stealthTrollBtn.onclick = () => {
+      trollOn = !trollOn;
       remainingTargets = [...names];
-      if (!trollToggle.checked) {
-        hideResultPanel("Troll Mod kapatıldı — çekiliş otomatik sıfırlandı.");
-      } else {
-        hideResultPanel("Troll Mod aktif — her çekiliş Eren çıkacak.");
-      }
+      stealthTrollBtn.classList.toggle("armed", trollOn);
+      stealthTrollBtn.textContent = trollOn ? "troll: on" : "troll: off";
       playSleighBell();
+      if (!trollOn) {
+        hideResultPanel("Çekiliş sıfırlandı — önce kendini seç.");
+      }
     };
 
     document.getElementById("resetAllBtn").onclick = () => {
@@ -395,7 +420,7 @@
       remainingTargets = [];
       trollCounter = 0;
       playSleighBell();
-      hideResultPanel("Tüm çekiliş sıfırlandı.");
+      hideResultPanel("Tüm çekiliş sıfırlandı — önce kendini seç.");
       renderLists();
     };
 
@@ -413,6 +438,11 @@
 
     document.getElementById("drawBtn").onclick = () => {
       const giver = pickerSelect.value;
+      if (!giver) {
+        statusEl.textContent = "Önce açılır listeden kendi adını seç!";
+        playSleighBell();
+        return;
+      }
       if (names.length < 2) {
         statusEl.textContent = "En az 2 kişi gerekli.";
         return;
@@ -427,11 +457,10 @@
       detailEl.textContent = "";
       playSleighBell();
 
-      const isTroll = trollToggle.checked;
       let chosen;
       let joke = "";
 
-      if (isTroll) {
+      if (trollOn) {
         chosen = "Eren";
         joke = trollJokes[trollCounter % trollJokes.length];
         trollCounter++;
@@ -446,7 +475,7 @@
         joke = "İşin bitince 'Sıradaki Kişiye Geç' ile ekranı kapat.";
       }
 
-      currentDraw = { giver, chosen, isTroll, joke };
+      currentDraw = { giver, chosen, isTroll: trollOn, joke };
 
       const icons = ["🎅✨", "🎄🔔", "🦌❄️", "🎁🌟"];
       let ticks = 0;
@@ -481,7 +510,7 @@
 
     nextBtn.onclick = () => {
       playSleighBell();
-      hideResultPanel("Ekran gizlendi — sıradaki kişi kendi adını seçip çekebilir.");
+      hideResultPanel("Ekran gizlendi — sıradaki kişi listeden kendini seçsin.");
     };
 
     // Kar taneleri
