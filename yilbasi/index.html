@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -6,11 +6,11 @@
   <title>Yılbaşı Çekilişi v2.0 — makarayiz.biz</title>
   <style>
     :root {
-      --bg: #0c121b;
-      --panel: #151e2c;
-      --line: #28364d;
+      --bg: #0b121d;
+      --panel: rgba(20, 30, 46, 0.92);
+      --line: #2b3d59;
       --text: #f4f7fb;
-      --muted: #9eb0c7;
+      --muted: #9eb0c9;
       --red: #ff4d5a;
       --green: #2dd4a8;
       --gold: #fbbf24;
@@ -18,19 +18,47 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Courier New", Courier, monospace;
-      background: radial-gradient(circle at top, #1b2d45, var(--bg) 65%);
+      background: radial-gradient(circle at top, #1b314d, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 60px;
+      padding: 20px 14px 64px;
       overflow-x: hidden;
     }
-    .wrap { max-width: 720px; margin: 0 auto; }
+    .snow, .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .flake {
+      position: absolute;
+      top: -16px;
+      color: rgba(255, 255, 255, 0.65);
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) translateX(28px); }
+    }
+    .piece {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confettiFall 1.9s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(95vh) rotate(540deg); opacity: 0; }
+    }
+    .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
     .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
     .back, .btn {
@@ -45,11 +73,12 @@
     }
     .back {
       color: var(--green);
-      background: rgba(45, 212, 168, 0.1);
+      background: rgba(45, 212, 168, 0.12);
       border: 1px solid rgba(45, 212, 168, 0.35);
     }
-    .btn-ghost { background: #233046; color: var(--text); }
-    .btn-green { background: var(--green); color: #071914; }
+    .btn-ghost { background: #23324a; color: var(--text); }
+    .btn-green { background: var(--green); color: #061813; }
+    .btn-gold { background: var(--gold); color: #1b1403; }
     .btn-red { background: var(--red); color: #fff; width: 100%; }
     .card {
       background: var(--panel);
@@ -57,21 +86,41 @@
       border-radius: 16px;
       padding: 18px;
       margin-bottom: 14px;
+      backdrop-filter: blur(6px);
     }
-    .scene { font-size: 20px; letter-spacing: 3px; margin-bottom: 8px; }
+    .stage {
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(11, 18, 29, 0.7);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 8px 0;
+      margin-bottom: 10px;
+    }
+    .sleigh {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 21px;
+      letter-spacing: 3px;
+      animation: sleighRide 7.5s linear infinite;
+    }
+    @keyframes sleighRide {
+      0% { transform: translateX(-35%); }
+      50% { transform: translateX(35%); }
+      100% { transform: translateX(-35%); }
+    }
     h1 { font-size: clamp(22px, 5vw, 32px); color: var(--gold); }
     .sub, .meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type="text"] {
-      flex: 1;
-      min-width: 170px;
+    input[type="text"], select {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 10px 12px;
       font-family: inherit;
+      font-size: 14px;
     }
+    input[type="text"] { flex: 1; min-width: 170px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .chip {
       background: var(--bg);
@@ -92,139 +141,363 @@
       margin-top: 12px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(255, 77, 90, 0.1);
+      background: rgba(255, 77, 90, 0.12);
       border: 1px solid rgba(255, 77, 90, 0.35);
     }
     .box {
       margin-top: 12px;
-      padding: 20px 12px;
+      padding: 22px 14px;
       text-align: center;
       border-radius: 14px;
       background: var(--bg);
       border: 2px dashed var(--gold);
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .winner { font-size: clamp(22px, 6vw, 34px); color: var(--gold); margin: 8px 0; }
+    .box.rolling {
+      border-color: var(--green);
+      animation: pulseBox 0.35s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBox {
+      from { transform: scale(0.99); }
+      to { transform: scale(1.015); }
+    }
+    .curtain {
+      font-size: 34px;
+      margin: 6px 0;
+      animation: floatGift 2s ease-in-out infinite;
+    }
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .winner {
+      font-size: clamp(24px, 6vw, 36px);
+      color: var(--gold);
+      margin: 8px 0;
+      min-height: 44px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
   </style>
 </head>
 <body>
+  <div class="snow" id="snow"></div>
+  <div class="confetti" id="confetti"></div>
+
   <div class="wrap">
     <div class="top">
       <a class="back" href="../">← Mini Hub</a>
-      <button class="btn btn-ghost" id="sndBtn" type="button">8-Bit Ses: AÇIK</button>
+      <div class="row">
+        <button class="btn btn-ghost" id="jingleBtn" type="button">♪ Jingle Çal</button>
+        <button class="btn btn-ghost" id="sndBtn" type="button">Ses: AÇIK</button>
+      </div>
     </div>
 
     <section class="card">
-      <div class="scene">🦌🛷🎅🎄✨🧝</div>
+      <div class="stage"><div class="sleigh">🦌🛷🎅🎄✨🔔🧝</div></div>
       <h1>YILBAŞI ÇEKİLİŞİ v2.0</h1>
-      <p class="sub">İsim ekle, kura çek; Troll Mod kapanınca çekiliş otomatik sıfırlanır.</p>
+      <p class="sub">Gizli perde açıkken çekiliş yapılır; Troll Mod aktifse her kura Eren'e çıkar.</p>
     </section>
 
     <section class="card">
       <form class="row" id="form">
-        <input id="inp" type="text" placeholder="İsim gir (örn: Eren)" maxlength="24" required />
+        <input id="inp" type="text" placeholder="İsim ekle (örn: Eren)" maxlength="24" required />
         <button class="btn btn-green" type="submit">Ekle</button>
-        <button class="btn btn-ghost" id="resetBtn" type="button">Sıfırla</button>
+        <button class="btn btn-ghost" id="resetAllBtn" type="button">Tümünü Sıfırla</button>
       </form>
       <div class="chips" id="chips"></div>
+
       <label class="toggle">
-        <span><strong>Troll Mod</strong><br><small class="meta">Kapatınca otomatik sıfırlanır.</small></span>
-        <input id="troll" type="checkbox" style="width:20px;height:20px;" />
+        <span>
+          <strong>Troll Mod</strong><br />
+          <small class="meta">Açıkken her çekilişte Eren çıkar; kapatınca otomatik sıfırlanır.</small>
+        </span>
+        <input id="trollToggle" type="checkbox" checked style="width:20px;height:20px;" />
       </label>
     </section>
 
     <section class="card">
-      <button class="btn btn-red" id="drawBtn" type="button">ÇEKİLİŞİ BAŞLAT</button>
-      <div class="box">
-        <div class="meta" id="status">Hazır</div>
-        <div class="winner" id="winner">---</div>
+      <div class="row" style="margin-bottom: 10px;">
+        <select id="pickerSelect" style="flex: 1; min-width: 190px;"></select>
+        <button class="btn btn-red" id="drawBtn" type="button" style="flex: 1;">GİZLİ KURA ÇEK</button>
+      </div>
+
+      <div class="box" id="resultBox">
+        <div class="meta" id="status">Perde kapalı — katılımcıyı seçip kura çek.</div>
+        <div class="curtain" id="curtain">🎁🔒🎁</div>
+        <div class="winner" id="winner" style="display:none;">---</div>
         <div class="meta" id="detail"></div>
+        <div class="actions">
+          <button class="btn btn-gold" id="revealBtn" type="button" style="display:none;">Sonucu Göster</button>
+          <button class="btn btn-ghost" id="nextBtn" type="button" style="display:none;">Sıradaki Kişiye Geç (Gizle)</button>
+        </div>
       </div>
     </section>
   </div>
 
   <script>
-    const names = ["Eren", "Mert", "Zeynep", "Kaan"];
-    let sound = true, trollUsed = false, ctx;
-    const chips = document.getElementById("chips");
-    const troll = document.getElementById("troll");
+    const initialNames = ["Eren", "Anıl", "Azize", "Erim", "Simay", "Fırat", "Şevval"];
+    const trollJokes = [
+      "Algoritma bozulmadı, evren yine Eren dedi.",
+      "Yılbaşı hediyesi yerine 1 çuval kömür ve bulaşık nöbeti Eren'e yazıldı.",
+      "Bu çekilişte tek sabit değişken var: Eren.",
+      "Kura makinesi ısındı, sonuç değişmedi: Eren.",
+      "DNS yenilendi, TLS aktiflendi, ama kader hâlâ Eren."
+    ];
+
+    let names = [...initialNames];
+    let remainingTargets = [];
+    let currentDraw = null;
+    let trollCounter = 0;
+    let soundOn = true;
+    let audioCtx = null;
+
+    const chipsEl = document.getElementById("chips");
+    const pickerSelect = document.getElementById("pickerSelect");
+    const trollToggle = document.getElementById("trollToggle");
+    const resultBox = document.getElementById("resultBox");
     const statusEl = document.getElementById("status");
+    const curtainEl = document.getElementById("curtain");
     const winnerEl = document.getElementById("winner");
     const detailEl = document.getElementById("detail");
+    const revealBtn = document.getElementById("revealBtn");
+    const nextBtn = document.getElementById("nextBtn");
 
-    function beep(freq, dur = 0.08, type = "square", delay = 0) {
-      if (!sound) return;
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-      g.gain.setValueAtTime(0.05, ctx.currentTime + delay);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
+    function ensureAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
     }
 
-    function render() {
-      chips.innerHTML = "";
-      names.forEach((n, i) => {
-        const el = document.createElement("span");
-        el.className = "chip";
-        el.innerHTML = `${n} <button type="button">✕</button>`;
-        el.querySelector("button").onclick = () => { names.splice(i, 1); render(); };
-        chips.appendChild(el);
-      });
+    function tone(freq, dur, type = "triangle", delay = 0, vol = 0.08) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
     }
 
-    function reset(msg = "Sıfırlandı.") {
-      trollUsed = false;
-      statusEl.textContent = msg;
+    function playJingleBells() {
+      const notes = [
+        [659.25, 0.16, 0.00], [659.25, 0.16, 0.20], [659.25, 0.30, 0.40],
+        [659.25, 0.16, 0.78], [659.25, 0.16, 0.98], [659.25, 0.30, 1.18],
+        [659.25, 0.16, 1.56], [783.99, 0.16, 1.76], [523.25, 0.18, 1.96],
+        [587.33, 0.16, 2.16], [659.25, 0.42, 2.38]
+      ];
+      notes.forEach(([f, d, t]) => tone(f, d, "triangle", t, 0.09));
+    }
+
+    function playSleighBell() {
+      [1318, 1568, 2093].forEach((f, i) => tone(f, 0.12, "sine", i * 0.05, 0.05));
+    }
+
+    function playRevealFanfare(isTroll) {
+      if (isTroll) {
+        [330, 293.66, 246.94, 196].forEach((f, i) => tone(f, 0.18, "sawtooth", i * 0.1, 0.06));
+      } else {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, "triangle", i * 0.09, 0.09));
+      }
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById("confetti");
+      layer.innerHTML = "";
+      const colors = ["#fbbf24", "#2dd4a8", "#ff4d5a", "#60a5fa", "#f472b6"];
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement("div");
+        p.className = "piece";
+        p.style.left = Math.random() * 100 + "%";
+        p.style.background = colors[i % colors.length];
+        p.style.animationDuration = (1.3 + Math.random() * 1.1) + "s";
+        p.style.animationDelay = (Math.random() * 0.25) + "s";
+        layer.appendChild(p);
+      }
+    }
+
+    function hideResultPanel(msg = "Perde kapalı — sıradaki kişi kura çekebilir.") {
+      currentDraw = null;
+      resultBox.classList.remove("rolling");
+      curtainEl.style.display = "block";
+      curtainEl.textContent = "🎁🔒🎁";
+      winnerEl.style.display = "none";
       winnerEl.textContent = "---";
+      revealBtn.style.display = "none";
+      nextBtn.style.display = "none";
+      statusEl.textContent = msg;
       detailEl.textContent = "";
+    }
+
+    function renderLists() {
+      chipsEl.innerHTML = "";
+      const prev = pickerSelect.value;
+      pickerSelect.innerHTML = "";
+
+      names.forEach((n, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${n} <button type="button" aria-label="Sil">✕</button>`;
+        chip.querySelector("button").onclick = () => {
+          names.splice(idx, 1);
+          remainingTargets = [...names];
+          hideResultPanel("Liste değişti — perde sıfırlandı.");
+          renderLists();
+        };
+        chipsEl.appendChild(chip);
+
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = `Çeken: ${n}`;
+        pickerSelect.appendChild(opt);
+      });
+
+      if (names.includes(prev)) pickerSelect.value = prev;
     }
 
     document.getElementById("form").onsubmit = (e) => {
       e.preventDefault();
       const inp = document.getElementById("inp");
-      const v = inp.value.trim();
-      if (!v) return;
-      names.push(v); inp.value = ""; render(); beep(660);
+      const val = inp.value.trim();
+      if (!val) return;
+      names.push(val);
+      remainingTargets = [...names];
+      inp.value = "";
+      playSleighBell();
+      hideResultPanel("Yeni kişi eklendi — perde sıfırlandı.");
+      renderLists();
     };
 
-    troll.onchange = () => {
-      if (!troll.checked) reset("Troll Mod kapatıldı — çekiliş sıfırlandı.");
-      else { statusEl.textContent = "Troll Mod aktif."; beep(240, 0.12, "sawtooth"); }
+    trollToggle.onchange = () => {
+      remainingTargets = [...names];
+      if (!trollToggle.checked) {
+        hideResultPanel("Troll Mod kapatıldı — çekiliş otomatik sıfırlandı.");
+      } else {
+        hideResultPanel("Troll Mod aktif — her çekiliş Eren çıkacak.");
+      }
+      playSleighBell();
     };
 
-    document.getElementById("resetBtn").onclick = () => reset();
+    document.getElementById("resetAllBtn").onclick = () => {
+      names = [...initialNames];
+      remainingTargets = [];
+      trollCounter = 0;
+      playSleighBell();
+      hideResultPanel("Tüm çekiliş sıfırlandı.");
+      renderLists();
+    };
+
+    document.getElementById("jingleBtn").onclick = () => {
+      soundOn = true;
+      document.getElementById("sndBtn").textContent = "Ses: AÇIK";
+      playJingleBells();
+    };
+
     document.getElementById("sndBtn").onclick = function () {
-      sound = !sound;
-      this.textContent = `8-Bit Ses: ${sound ? "AÇIK" : "KAPALI"}`;
+      soundOn = !soundOn;
+      this.textContent = `Ses: ${soundOn ? "AÇIK" : "KAPALI"}`;
+      if (soundOn) playSleighBell();
     };
 
     document.getElementById("drawBtn").onclick = () => {
-      if (names.length < 2) { statusEl.textContent = "En az 2 kişi ekle."; return; }
-      [330, 392, 440, 523].forEach((f, i) => beep(f, 0.07, "square", i * 0.07));
-      let t = 0;
-      const timer = setInterval(() => {
-        winnerEl.textContent = names[Math.floor(Math.random() * names.length)];
-        if (++t >= 12) {
-          clearInterval(timer);
-          if (troll.checked && !trollUsed) {
-            winnerEl.textContent = `🪨 ${winnerEl.textContent}`;
-            statusEl.textContent = "TROLL SONUCU";
-            detailEl.textContent = "Kömür ve bulaşık nöbeti!";
-            trollUsed = true;
-            [220, 165, 130].forEach((f, i) => beep(f, 0.15, "sawtooth", i * 0.1));
-          } else {
-            const s = [...names].sort(() => Math.random() - 0.5);
-            winnerEl.textContent = `${s[0]} → ${s[1]}`;
-            statusEl.textContent = "EŞLEŞME TAMAM";
-            detailEl.textContent = "Yeni tur için Sıfırla'ya bas.";
-            [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.12, "square", i * 0.08));
-          }
+      const giver = pickerSelect.value;
+      if (names.length < 2) {
+        statusEl.textContent = "En az 2 kişi gerekli.";
+        return;
+      }
+
+      winnerEl.style.display = "none";
+      revealBtn.style.display = "none";
+      nextBtn.style.display = "none";
+      curtainEl.style.display = "block";
+      resultBox.classList.add("rolling");
+      statusEl.textContent = `${giver} için gizli kura hazırlanıyor...`;
+      detailEl.textContent = "";
+      playSleighBell();
+
+      const isTroll = trollToggle.checked;
+      let chosen;
+      let joke = "";
+
+      if (isTroll) {
+        chosen = "Eren";
+        joke = trollJokes[trollCounter % trollJokes.length];
+        trollCounter++;
+      } else {
+        let pool = remainingTargets.filter((x) => x !== giver);
+        if (pool.length === 0) {
+          remainingTargets = [...names];
+          pool = remainingTargets.filter((x) => x !== giver);
         }
-      }, 85);
+        chosen = pool[Math.floor(Math.random() * pool.length)];
+        remainingTargets = remainingTargets.filter((x) => x !== chosen);
+        joke = "İşin bitince 'Sıradaki Kişiye Geç' ile ekranı kapat.";
+      }
+
+      currentDraw = { giver, chosen, isTroll, joke };
+
+      const icons = ["🎅✨", "🎄🔔", "🦌❄️", "🎁🌟"];
+      let ticks = 0;
+      const spin = setInterval(() => {
+        curtainEl.textContent = icons[ticks % icons.length];
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(spin);
+          resultBox.classList.remove("rolling");
+          curtainEl.textContent = "✉️🤫✉️";
+          statusEl.textContent = `${giver} için kura hazır (GİZLİ)`;
+          detailEl.textContent = "Başkası bakmasın; hazır olunca sonucu aç.";
+          revealBtn.style.display = "inline-block";
+          nextBtn.style.display = "inline-block";
+        }
+      }, 95);
     };
 
-    render();
+    revealBtn.onclick = () => {
+      if (!currentDraw) return;
+      curtainEl.style.display = "none";
+      winnerEl.style.display = "block";
+      winnerEl.textContent = currentDraw.isTroll ? `🪨 ${currentDraw.chosen}` : `🎁 ${currentDraw.chosen}`;
+      statusEl.textContent = currentDraw.isTroll
+        ? `${currentDraw.giver} → TROLL SONUCU`
+        : `${currentDraw.giver} → Hediyesi`;
+      detailEl.textContent = currentDraw.joke;
+      revealBtn.style.display = "none";
+      playRevealFanfare(currentDraw.isTroll);
+      launchConfetti();
+    };
+
+    nextBtn.onclick = () => {
+      playSleighBell();
+      hideResultPanel("Ekran gizlendi — sıradaki kişi kendi adını seçip çekebilir.");
+    };
+
+    // Kar taneleri
+    const snow = document.getElementById("snow");
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement("div");
+      f.className = "flake";
+      f.textContent = i % 3 === 0 ? "❄" : "•";
+      f.style.left = Math.random() * 100 + "%";
+      f.style.fontSize = (11 + Math.random() * 11) + "px";
+      f.style.animationDuration = (6 + Math.random() * 7) + "s";
+      f.style.animationDelay = (-Math.random() * 10) + "s";
+      snow.appendChild(f);
+    }
+
+    renderLists();
   </script>
 </body>
 </html>
