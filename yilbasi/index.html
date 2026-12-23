@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yılbaşı Çekilişi v2.0 — makarayiz.biz</title>
+  <style>
+    :root {
+      --bg: #0c121b;
+      --panel: #151e2c;
+      --line: #28364d;
+      --text: #f4f7fb;
+      --muted: #9eb0c7;
+      --red: #ff4d5a;
+      --green: #2dd4a8;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Courier New", Courier, monospace;
+      background: radial-gradient(circle at top, #1b2d45, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+      overflow-x: hidden;
+    }
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.55);
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(108vh) translateX(24px); }
+    }
+    .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .back {
+      color: var(--green);
+      text-decoration: none;
+      font-size: 13px;
+      border: 1px solid rgba(45, 212, 168, 0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .banner {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .scene {
+      font-size: 20px;
+      letter-spacing: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      margin-bottom: 10px;
+      animation: sleigh 9s linear infinite;
+    }
+    @keyframes sleigh {
+      0% { transform: translateX(-18%); }
+      50% { transform: translateX(18%); }
+      100% { transform: translateX(-18%); }
+    }
+    h1 { font-size: clamp(22px, 4vw, 32px); color: var(--gold); }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input { flex: 1; min-width: 180px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #071914; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: #233046; color: var(--text); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip button {
+      background: none;
+      color: var(--muted);
+      padding: 0;
+      font-size: 13px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 77, 90, 0.1);
+      border: 1px solid rgba(255, 77, 90, 0.35);
+      margin-top: 12px;
+    }
+    .result-box {
+      text-align: center;
+      padding: 22px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 2px dashed var(--gold);
+      margin-top: 12px;
+    }
+    .winner {
+      font-size: clamp(24px, 5vw, 38px);
+      color: var(--gold);
+      margin: 8px 0;
+    }
+    .meta { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snow"></div>
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="../">← Mini
