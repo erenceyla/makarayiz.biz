@@ -21,64 +21,36 @@
       background: radial-gradient(circle at top, #1b2d45, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 64px;
+      padding: 20px 14px 60px;
       overflow-x: hidden;
     }
-    .snow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-    .flake {
-      position: absolute;
-      top: -12px;
-      color: rgba(255, 255, 255, 0.55);
-      animation: fall linear infinite;
-    }
-    @keyframes fall {
-      to { transform: translateY(108vh) translateX(24px); }
-    }
-    .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+    .wrap { max-width: 720px; margin: 0 auto; }
     .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
+    }
+    .back, .btn {
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
     }
     .back {
       color: var(--green);
-      text-decoration: none;
-      font-size: 13px;
+      background: rgba(45, 212, 168, 0.1);
       border: 1px solid rgba(45, 212, 168, 0.35);
-      padding: 6px 12px;
-      border-radius: 8px;
     }
-    .banner {
-      background: var(--panel);
-      border: 2px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .scene {
-      font-size: 20px;
-      letter-spacing: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      margin-bottom: 10px;
-      animation: sleigh 9s linear infinite;
-    }
-    @keyframes sleigh {
-      0% { transform: translateX(-18%); }
-      50% { transform: translateX(18%); }
-      100% { transform: translateX(-18%); }
-    }
-    h1 { font-size: clamp(22px, 4vw, 32px); color: var(--gold); }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .btn-ghost { background: #233046; color: var(--text); }
+    .btn-green { background: var(--green); color: #071914; }
+    .btn-red { background: var(--red); color: #fff; width: 100%; }
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -86,75 +58,173 @@
       padding: 18px;
       margin-bottom: 14px;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input, select {
+    .scene { font-size: 20px; letter-spacing: 3px; margin-bottom: 8px; }
+    h1 { font-size: clamp(22px, 5vw, 32px); color: var(--gold); }
+    .sub, .meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 170px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       font-family: inherit;
-      font-size: 14px;
     }
-    input { flex: 1; min-width: 180px; }
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-green { background: var(--green); color: #071914; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-ghost { background: #233046; color: var(--text); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .chip {
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 13px;
       display: inline-flex;
-      align-items: center;
       gap: 8px;
+      align-items: center;
     }
-    .chip button {
-      background: none;
-      color: var(--muted);
-      padding: 0;
-      font-size: 13px;
-    }
+    .chip button { background: none; border: 0; color: var(--muted); cursor: pointer; }
     .toggle {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      padding: 12px 14px;
+      margin-top: 12px;
+      padding: 12px;
       border-radius: 12px;
       background: rgba(255, 77, 90, 0.1);
       border: 1px solid rgba(255, 77, 90, 0.35);
-      margin-top: 12px;
     }
-    .result-box {
+    .box {
+      margin-top: 12px;
+      padding: 20px 12px;
       text-align: center;
-      padding: 22px 14px;
       border-radius: 14px;
       background: var(--bg);
       border: 2px dashed var(--gold);
-      margin-top: 12px;
     }
-    .winner {
-      font-size: clamp(24px, 5vw, 38px);
-      color: var(--gold);
-      margin: 8px 0;
-    }
-    .meta { color: var(--muted); font-size: 13px; }
+    .winner { font-size: clamp(22px, 6vw, 34px); color: var(--gold); margin: 8px 0; }
   </style>
 </head>
 <body>
-  <div class="snow" id="snow"></div>
   <div class="wrap">
     <div class="top">
-      <a class="back" href="../">← Mini
+      <a class="back" href="../">← Mini Hub</a>
+      <button class="btn btn-ghost" id="sndBtn" type="button">8-Bit Ses: AÇIK</button>
+    </div>
+
+    <section class="card">
+      <div class="scene">🦌🛷🎅🎄✨🧝</div>
+      <h1>YILBAŞI ÇEKİLİŞİ v2.0</h1>
+      <p class="sub">İsim ekle, kura çek; Troll Mod kapanınca çekiliş otomatik sıfırlanır.</p>
+    </section>
+
+    <section class="card">
+      <form class="row" id="form">
+        <input id="inp" type="text" placeholder="İsim gir (örn: Eren)" maxlength="24" required />
+        <button class="btn btn-green" type="submit">Ekle</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">Sıfırla</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <label class="toggle">
+        <span><strong>Troll Mod</strong><br><small class="meta">Kapatınca otomatik sıfırlanır.</small></span>
+        <input id="troll" type="checkbox" style="width:20px;height:20px;" />
+      </label>
+    </section>
+
+    <section class="card">
+      <button class="btn btn-red" id="drawBtn" type="button">ÇEKİLİŞİ BAŞLAT</button>
+      <div class="box">
+        <div class="meta" id="status">Hazır</div>
+        <div class="winner" id="winner">---</div>
+        <div class="meta" id="detail"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const names = ["Eren", "Mert", "Zeynep", "Kaan"];
+    let sound = true, trollUsed = false, ctx;
+    const chips = document.getElementById("chips");
+    const troll = document.getElementById("troll");
+    const statusEl = document.getElementById("status");
+    const winnerEl = document.getElementById("winner");
+    const detailEl = document.getElementById("detail");
+
+    function beep(freq, dur = 0.08, type = "square", delay = 0) {
+      if (!sound) return;
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      g.gain.setValueAtTime(0.05, ctx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
+    }
+
+    function render() {
+      chips.innerHTML = "";
+      names.forEach((n, i) => {
+        const el = document.createElement("span");
+        el.className = "chip";
+        el.innerHTML = `${n} <button type="button">✕</button>`;
+        el.querySelector("button").onclick = () => { names.splice(i, 1); render(); };
+        chips.appendChild(el);
+      });
+    }
+
+    function reset(msg = "Sıfırlandı.") {
+      trollUsed = false;
+      statusEl.textContent = msg;
+      winnerEl.textContent = "---";
+      detailEl.textContent = "";
+    }
+
+    document.getElementById("form").onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("inp");
+      const v = inp.value.trim();
+      if (!v) return;
+      names.push(v); inp.value = ""; render(); beep(660);
+    };
+
+    troll.onchange = () => {
+      if (!troll.checked) reset("Troll Mod kapatıldı — çekiliş sıfırlandı.");
+      else { statusEl.textContent = "Troll Mod aktif."; beep(240, 0.12, "sawtooth"); }
+    };
+
+    document.getElementById("resetBtn").onclick = () => reset();
+    document.getElementById("sndBtn").onclick = function () {
+      sound = !sound;
+      this.textContent = `8-Bit Ses: ${sound ? "AÇIK" : "KAPALI"}`;
+    };
+
+    document.getElementById("drawBtn").onclick = () => {
+      if (names.length < 2) { statusEl.textContent = "En az 2 kişi ekle."; return; }
+      [330, 392, 440, 523].forEach((f, i) => beep(f, 0.07, "square", i * 0.07));
+      let t = 0;
+      const timer = setInterval(() => {
+        winnerEl.textContent = names[Math.floor(Math.random() * names.length)];
+        if (++t >= 12) {
+          clearInterval(timer);
+          if (troll.checked && !trollUsed) {
+            winnerEl.textContent = `🪨 ${winnerEl.textContent}`;
+            statusEl.textContent = "TROLL SONUCU";
+            detailEl.textContent = "Kömür ve bulaşık nöbeti!";
+            trollUsed = true;
+            [220, 165, 130].forEach((f, i) => beep(f, 0.15, "sawtooth", i * 0.1));
+          } else {
+            const s = [...names].sort(() => Math.random() - 0.5);
+            winnerEl.textContent = `${s[0]} → ${s[1]}`;
+            statusEl.textContent = "EŞLEŞME TAMAM";
+            detailEl.textContent = "Yeni tur için Sıfırla'ya bas.";
+            [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.12, "square", i * 0.08));
+          }
+        }
+      }, 85);
+    };
+
+    render();
+  </script>
+</body>
+</html>
