@@ -6,17 +6,17 @@
   <title>makarayiz.biz — Mini Hub</title>
   <style>
     :root {
-      --bg: #05080f;
-      --panel: rgba(16, 24, 39, 0.86);
-      --text: #f4f7fb;
-      --muted: #94a3b8;
-      --gold: #fbbf24;
-      --green: #2dd4a8;
+      --bg: #04070e;
+      --panel: rgba(12, 19, 32, 0.88);
+      --text: #e6edf7;
+      --muted: #8fa1b8;
+      --gold: #f5c84c;
+      --green: #38d996;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Courier New", Courier, monospace;
-      background: radial-gradient(circle at 50% 35%, #0f1b2e 0%, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 28%, #0d1a2d 0%, var(--bg) 74%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -28,7 +28,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       position: relative;
       z-index: 10;
       flex-wrap: wrap;
@@ -38,37 +38,38 @@
       align-items: center;
       gap: 8px;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
       color: var(--gold);
     }
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 10px var(--green);
     }
-    .music-btn {
-      background: rgba(251, 191, 36, 0.14);
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-top {
+      background: rgba(245, 200, 76, 0.12);
       color: var(--gold);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      border: 1px solid rgba(245, 200, 76, 0.4);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 7px 13px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-    .music-btn.playing {
-      background: rgba(45, 212, 168, 0.18);
+    .btn-top.playing {
+      background: rgba(56, 217, 150, 0.16);
       color: var(--green);
-      border-color: rgba(45, 212, 168, 0.6);
+      border-color: rgba(56, 217, 150, 0.55);
     }
     .hero {
       position: relative;
       width: 100%;
-      height: min(62vh, 520px);
-      min-height: 360px;
+      height: min(68vh, 580px);
+      min-height: 410px;
     }
     #treeCanvas {
       width: 100%;
@@ -101,7 +102,7 @@
       text-decoration: none;
       color: var(--text);
       background: var(--panel);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(143, 161, 184, 0.22);
       border-radius: 16px;
       padding: 16px 18px;
     }
@@ -112,14 +113,14 @@
       padding: 3px 9px;
       border-radius: 999px;
       margin-bottom: 8px;
-      background: rgba(45, 212, 168, 0.16);
+      background: rgba(56, 217, 150, 0.15);
       color: var(--green);
-      border: 1px solid rgba(45, 212, 168, 0.35);
+      border: 1px solid rgba(56, 217, 150, 0.35);
     }
     .tag-soon {
-      background: rgba(148, 163, 184, 0.12);
+      background: rgba(143, 161, 184, 0.12);
       color: var(--muted);
-      border-color: rgba(148, 163, 184, 0.25);
+      border-color: rgba(143, 161, 184, 0.25);
     }
     .menu-card h2 { font-size: 17px; color: var(--gold); margin-bottom: 6px; }
     .menu-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -127,7 +128,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 11px;
-      padding: 10px 16px 24px;
+      padding: 8px 16px 24px;
       opacity: 0.7;
     }
   </style>
@@ -135,7 +136,10 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="dot"></span><span>makarayiz.biz</span></div>
-    <button class="music-btn" id="musicBtn" type="button">♪ Noel Müziği: KAPALI</button>
+    <div class="controls">
+      <button class="btn-top" id="replayBtn" type="button">↻ Yeniden Kur</button>
+      <button class="btn-top" id="musicBtn" type="button">♪ Sinematik Tema: KAPALI</button>
+    </div>
   </header>
 
   <main class="hero">
@@ -161,117 +165,269 @@
   <footer>makarayiz.biz • kişisel mini hub</footer>
 
   <script>
-    // 1. Çam Ağacı (hata toleranslı)
+    // ===== 1. ASCII / MATRIX 3D ÇAM AĞACI (Kuyruklu Yıldız + Aşağıdan Yukarı İnşa) =====
     (function () {
       const canvas = document.getElementById("treeCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const glyphs = ["·", ":", "+", "*", "✦"];
-      const bulbs = ["#fbbf24", "#ff4d5a", "#2dd4a8", "#60a5fa", "#f472b6"];
-      const pts = [];
 
-      for (let i = 0; i < 1100; i++) {
-        const h = i / 1100;
-        const y = 1.0 - h * 2.1;
-        const r = ((1 - h) * 0.92 + 0.04) * (0.35 + 0.65 * ((i * 37) % 100) / 100);
-        const a = i * 2.39996;
-        const isBulb = i % 12 === 0;
+      const ramp = " .:-=+*#%@";
+      const matrixCols = 44;
+      const drops = Array.from({ length: matrixCols }, (_, i) => (i * 19) % 40);
+
+      // Nokta bulutu: stage (0: ağaç, 1: girland, 2: süs, 3: hediye, 4: yıldız)
+      const pts = [];
+      const rnd = (s) => {
+        const x = Math.sin(s * 9999.13) * 43758.5453;
+        return x - Math.floor(x);
+      };
+
+      // Ağaç gövdesi ve dallar (y: 1.0 taban -> -1.15 tepe)
+      for (let i = 0; i < 1650; i++) {
+        const t = i / 1650;
+        const y = 0.96 - t * 2.05;
+        const tier = Math.sin(t * Math.PI * 9) * 0.08 + 1;
+        const maxR = (1 - t) * 0.96 * tier + 0.03;
+        const r = maxR * Math.pow(rnd(i + 1), 0.55);
+        const theta = i * 2.39996 + rnd(i + 7) * 0.4;
+        const greenShade = t < 0.25 ? "#2b8a57" : (rnd(i + 13) > 0.35 ? "#38d996" : "#74e8b4");
         pts.push({
-          x: Math.cos(a) * r,
+          x: Math.cos(theta) * r,
           y,
-          z: Math.sin(a) * r,
-          color: isBulb ? bulbs[(i / 12) % bulbs.length] : (i % 3 === 0 ? "#86efac" : "#16a34a"),
-          bulb: isBulb,
-          phase: i * 0.2
+          z: Math.sin(theta) * r,
+          hNorm: t,
+          stage: 0,
+          color: greenShade,
+          char: ramp[Math.min(ramp.length - 1, 3 + Math.floor(rnd(i + 19) * 6))]
         });
       }
 
-      const snow = Array.from({ length: 65 }, (_, i) => ({
-        x: ((i * 73) % 100) / 100,
-        y: ((i * 41) % 100) / 100,
-        v: 0.0015 + (i % 4) * 0.0005,
-        r: 1 + (i % 2)
+      // Altın girland şeridi
+      for (let i = 0; i < 240; i++) {
+        const t = i / 240;
+        const y = 0.92 - t * 1.88;
+        const r = (1 - t) * 0.95 + 0.04;
+        const ang = t * Math.PI * 11;
+        pts.push({
+          x: Math.cos(ang) * r,
+          y,
+          z: Math.sin(ang) * r,
+          hNorm: t,
+          stage: 1,
+          color: "#f5c84c",
+          char: "*"
+        });
+      }
+
+      // Renkli cam süsler
+      const bulbColors = ["#ff4d5a", "#60a5fa", "#f5c84c", "#f472b6", "#e2e8f0"];
+      for (let i = 0; i < 120; i++) {
+        const t = 0.08 + rnd(i + 41) * 0.84;
+        const y = 0.94 - t * 1.94;
+        const r = (1 - t) * 0.92 + 0.03;
+        const ang = rnd(i + 83) * Math.PI * 2;
+        pts.push({
+          x: Math.cos(ang) * r,
+          y,
+          z: Math.sin(ang) * r,
+          hNorm: t,
+          stage: 2,
+          color: bulbColors[i % bulbColors.length],
+          char: "@"
+        });
+      }
+
+      // Hediye kutuları (tabanda)
+      const boxes = [
+        { cx: -0.45, cz: 0.28, w: 0.26, h: 0.22, col: "#ff4d5a" },
+        { cx: 0.42,  cz: -0.16, w: 0.24, h: 0.20, col: "#f5c84c" },
+        { cx: 0.02,  cz: 0.46, w: 0.20, h: 0.17, col: "#60a5fa" }
+      ];
+      boxes.forEach((b, bi) => {
+        for (let k = 0; k < 64; k++) {
+          const u = (rnd(bi * 100 + k) - 0.5) * b.w;
+          const v = (rnd(bi * 200 + k) - 0.5) * b.w;
+          const dy = rnd(bi * 300 + k) * b.h;
+          pts.push({
+            x: b.cx + u,
+            y: 1.06 - dy,
+            z: b.cz + v,
+            hNorm: dy / b.h,
+            stage: 3,
+            color: b.col,
+            char: "#"
+          });
+        }
+      });
+
+      // Tepe yıldızı
+      for (let i = 0; i < 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const rad = (i % 2 === 0 ? 0.25 : 0.09) * (0.4 + 0.6 * rnd(i + 500));
+        pts.push({
+          x: Math.cos(a) * rad,
+          y: -1.24 + Math.sin(a) * rad,
+          z: (rnd(i + 600) - 0.5) * 0.08,
+          hNorm: 1,
+          stage: 4,
+          color: "#fde047",
+          char: "✦"
+        });
+      }
+
+      // Kar taneleri
+      const snow = Array.from({ length: 90 }, (_, i) => ({
+        x: rnd(i + 900),
+        y: rnd(i + 1200),
+        v: 0.0016 + rnd(i + 1500) * 0.0022,
+        c: rnd(i + 1800) > 0.5 ? "." : "+"
       }));
+
+      let startTime = performance.now();
+      let angle = 0;
+      const text = "MERRY CHRISTMAS";
+
+      window.__replayTree = () => { startTime = performance.now(); };
+      document.getElementById("replayBtn")?.addEventListener("click", window.__replayTree);
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = canvas.clientWidth || window.innerWidth;
-        const h = canvas.clientHeight || 360;
+        const h = canvas.clientHeight || 420;
         canvas.width = Math.max(1, Math.floor(w * dpr));
         canvas.height = Math.max(1, Math.floor(h * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      let t = 0, ang = 0;
-      function draw() {
+      function draw(now) {
         const w = canvas.clientWidth || window.innerWidth;
-        const h = canvas.clientHeight || 360;
+        const h = canvas.clientHeight || 420;
         ctx.clearRect(0, 0, w, h);
-        t += 0.03;
-        ang += 0.016;
 
-        ctx.fillStyle = "rgba(226,232,240,0.75)";
-        for (const s of snow) {
-          s.y += s.v;
-          if (s.y > 1) { s.y = 0; s.x = (s.x + 0.19) % 1; }
-          ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-          ctx.fill();
+        const elapsed = (now - startTime) / 1000;
+        // Döngü: 0-1.3s kuyruklu yıldız, 1.3-8.5s aşağıdan yukarı inşa, 8.5-16s tam ışık
+        const cycle = elapsed % 17.5;
+        angle += 0.016;
+
+        // Hafif Matrix yağmur sütunları
+        ctx.font = "11px 'Courier New', monospace";
+        ctx.fillStyle = "rgba(56, 217, 150, 0.09)";
+        const colW = w / matrixCols;
+        for (let c = 0; c < matrixCols; c++) {
+          const ch = ramp[(Math.floor(elapsed * 12 + c * 7)) % ramp.length];
+          const yPos = (drops[c] * 14 + elapsed * 58) % h;
+          ctx.fillText(ch, c * colW + 2, yPos);
         }
 
-        const c = Math.cos(ang), sn = Math.sin(ang);
-        const scale = Math.min(w, h) * 0.42;
-        const cx = w * 0.5, cy = h * 0.53;
+        // Kar yağışı
+        ctx.fillStyle = "rgba(226, 232, 240, 0.65)";
+        for (const s of snow) {
+          s.y = (s.y + s.v) % 1;
+          ctx.fillText(s.c, s.x * w, s.y * h);
+        }
 
-        const proj = pts.map((p) => {
-          const rx = p.x * c - p.z * sn;
-          const rz = p.x * sn + p.z * c;
-          const persp = 2.6 / (2.6 + rz);
-          return { sx: cx + rx * scale * persp, sy: cy + p.y * scale * persp, rz, persp, p };
-        }).sort((a, b) => b.rz - a.rz);
+        // Aşama 1: Yukarıdan düşen kuyruklu yıldız
+        const cometProg = Math.min(1, cycle / 1.35);
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const scale = Math.min(w, h) * 0.43;
 
-        ctx.font = "12px 'Courier New', monospace";
+        if (cycle < 1.55) {
+          const startX = cx - w * 0.28;
+          const startY = 12;
+          const endX = cx;
+          const endY = cy + scale * 0.95;
+          const px = startX + (endX - startX) * cometProg;
+          const py = startY + (endY - startY) * (cometProg * cometProg);
+
+          const grad = ctx.createLinearGradient(px - 60, py - 50, px, py);
+          grad.addColorStop(0, "rgba(253,224,71,0)");
+          grad.addColorStop(1, "rgba(253,224,71,0.98)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px - 60, py - 50);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          ctx.fillStyle = "#fffbeb";
+          ctx.font = "700 18px 'Courier New', monospace";
+          ctx.fillText("✦", px - 6, py);
+        }
+
+        // İnşa eşikleri (aşağıdan yukarı)
+        const treeProg = Math.max(0, Math.min(1, (cycle - 1.1) / 4.2));
+        const garlandProg = Math.max(0, Math.min(1, (cycle - 3.2) / 3.2));
+        const bulbProg = Math.max(0, Math.min(1, (cycle - 4.8) / 2.2));
+        const boxProg = Math.max(0, Math.min(1, (cycle - 5.6) / 1.4));
+        const starProg = Math.max(0, Math.min(1, (cycle - 6.8) / 1.1));
+
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        const projected = pts
+          .filter((p) => {
+            if (p.stage === 0) return p.hNorm <= treeProg;
+            if (p.stage === 1) return p.hNorm <= garlandProg;
+            if (p.stage === 2) return bulbProg > 0 && p.hNorm <= bulbProg;
+            if (p.stage === 3) return boxProg > 0 && p.hNorm <= boxProg;
+            return starProg > 0;
+          })
+          .map((p) => {
+            const rx = p.x * cosA - p.z * sinA;
+            const rz = p.x * sinA + p.z * cosA;
+            const persp = 2.65 / (2.65 + rz);
+            return {
+              sx: cx + rx * scale * persp,
+              sy: cy + p.y * scale * persp,
+              rz,
+              persp,
+              p
+            };
+          })
+          .sort((a, b) => b.rz - a.rz);
+
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        for (let i = 0; i < proj.length; i++) {
-          const item = proj[i];
-          const tw = item.p.bulb ? (0.65 + 0.35 * Math.sin(t * 3 + item.p.phase)) : 0.9;
-          ctx.globalAlpha = Math.max(0.2, Math.min(1, tw * item.persp));
+        for (let i = 0; i < projected.length; i++) {
+          const item = projected[i];
+          const flicker = item.p.stage >= 1 ? (0.65 + 0.35 * Math.sin(elapsed * 5 + i)) : 0.92;
+          ctx.globalAlpha = Math.max(0.22, Math.min(1, flicker * item.persp));
           ctx.fillStyle = item.p.color;
-          if (item.p.bulb) {
-            ctx.beginPath();
-            ctx.arc(item.sx, item.sy, 3.2 * item.persp, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillText(glyphs[(i + Math.floor(t * 2)) % glyphs.length], item.sx, item.sy);
-          }
+          ctx.font = `${Math.max(10, Math.round(12.5 * item.persp))}px 'Courier New', monospace`;
+          ctx.fillText(item.p.char, item.sx, item.sy);
         }
 
-        ctx.globalAlpha = 0.95;
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "700 15px 'Courier New', monospace";
-        ctx.fillText("✦ MERRY CHRISTMAS ✦", cx, h - 20);
+        // Alttan harf harf beliren MERRY CHRISTMAS
+        const textProg = Math.max(0, Math.min(1, (cycle - 7.5) / 1.8));
+        const shownChars = Math.floor(textProg * text.length);
+        if (shownChars > 0) {
+          ctx.globalAlpha = 0.96;
+          ctx.fillStyle = "#f5c84c";
+          ctx.font = "700 16px 'Courier New', monospace";
+          ctx.fillText(text.slice(0, shownChars), cx, h - 18);
+        }
+
         requestAnimationFrame(draw);
       }
 
       window.addEventListener("resize", resize);
       resize();
-      draw();
+      requestAnimationFrame(draw);
     })();
 
-    // 2. Müzik Kutusu (We Wish You a Merry Christmas)
+    // ===== 2. VİDEODAKİ GİBİ AĞIR / SİNEMATİK ÇAN & PAD TEMASI =====
     (function () {
       const btn = document.getElementById("musicBtn");
-      let ctx = null, master = null, playing = false, timer = null;
+      let ctx = null, master = null, delay = null, playing = false, timer = null;
 
-      const notes = [
-        [392.00, 0.36, 0.00], [523.25, 0.36, 0.42], [523.25, 0.18, 0.84], [587.33, 0.18, 1.05],
-        [523.25, 0.18, 1.26], [493.88, 0.18, 1.47], [440.00, 0.36, 1.68], [440.00, 0.36, 2.10],
-        [587.33, 0.36, 2.55], [659.25, 0.36, 2.97], [659.25, 0.18, 3.39], [698.46, 0.18, 3.60],
-        [659.25, 0.18, 3.81], [587.33, 0.18, 4.02], [523.25, 0.36, 4.23], [440.00, 0.36, 4.65],
-        [392.00, 0.36, 5.10], [392.00, 0.36, 5.52], [659.25, 0.36, 5.94], [659.25, 0.18, 6.36],
-        [783.99, 0.18, 6.57], [659.25, 0.18, 6.78], [587.33, 0.36, 6.99], [523.25, 0.72, 7.42]
+      // Düşük oktavlı, ağır ve yankılı arpej (C3 - G2 - Ab2 - Eb3 - D3 - G2)
+      const motif = [
+        [130.81, 1.4, 0.0],  [196.00, 1.1, 0.55], [261.63, 1.5, 1.1],
+        [155.56, 1.4, 2.3],  [207.65, 1.2, 2.85], [311.13, 1.6, 3.4],
+        [146.83, 1.4, 4.7],  [220.00, 1.2, 5.25], [293.66, 1.6, 5.8],
+        [130.81, 1.8, 7.1],  [196.00, 1.6, 7.75]
       ];
 
       async function initAudio() {
@@ -280,8 +436,27 @@
         if (!ctx) {
           ctx = new AC();
           master = ctx.createGain();
-          master.gain.value = 0.45;
+          master.gain.value = 0.36;
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 920;
+
+          delay = ctx.createDelay(1.5);
+          delay.delayTime.value = 0.42;
+          const fb = ctx.createGain();
+          fb.gain.value = 0.38;
+          const wet = ctx.createGain();
+          wet.gain.value = 0.45;
+
+          lp.connect(master);
+          lp.connect(delay);
+          delay.connect(fb);
+          fb.connect(delay);
+          delay.connect(wet);
+          wet.connect(master);
           master.connect(ctx.destination);
+          window.__cinematicFilter = lp;
         }
         if (ctx.state === "suspended") {
           try { await ctx.resume(); } catch (_) {}
@@ -289,36 +464,38 @@
         return ctx;
       }
 
-      function bell(freq, dur, delay) {
-        if (!playing || !ctx) return;
-        const t0 = ctx.currentTime + delay;
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, t0);
-        g.gain.setValueAtTime(0.001, t0);
-        g.gain.linearRampToValueAtTime(0.22, t0 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur * 2.2);
-        osc.connect(g);
-        g.connect(master);
-        osc.start(t0);
-        osc.stop(t0 + dur * 2.3);
+      function hit(freq, dur, at) {
+        if (!playing || !ctx || !window.__cinematicFilter) return;
+        const t0 = ctx.currentTime + at;
+        [1, 2.004].forEach((ratio, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = idx === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq * ratio, t0);
+          g.gain.setValueAtTime(0.0008, t0);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.05, t0 + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          osc.connect(g);
+          g.connect(window.__cinematicFilter);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.06);
+        });
       }
 
       function runLoop() {
         if (!playing) return;
-        notes.forEach(([f, d, at]) => bell(f, d, at));
+        motif.forEach(([f, d, at]) => hit(f, d, at));
       }
 
       async function toggle() {
         playing = !playing;
         btn.classList.toggle("playing", playing);
-        btn.textContent = playing ? "♪ Noel Müziği: AÇIK" : "♪ Noel Müziği: KAPALI";
+        btn.textContent = playing ? "♪ Sinematik Tema: AÇIK" : "♪ Sinematik Tema: KAPALI";
         clearInterval(timer);
         if (playing) {
           await initAudio();
           runLoop();
-          timer = setInterval(runLoop, 8600);
+          timer = setInterval(runLoop, 9800);
         }
       }
 
