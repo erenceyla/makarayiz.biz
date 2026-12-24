@@ -91,24 +91,24 @@
     .stage {
       overflow: hidden;
       border-radius: 12px;
-      background: rgba(11, 18, 29, 0.7);
+      background: rgba(11, 18, 29, 0.72);
       border: 1px solid rgba(251, 191, 36, 0.25);
-      padding: 8px 0;
-      margin-bottom: 10px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      position: relative;
     }
-    .sleigh {
+    .sleigh-title {
       display: inline-block;
       white-space: nowrap;
-      font-size: 21px;
-      letter-spacing: 3px;
-      animation: sleighRide 7.5s linear infinite;
+      font-size: clamp(19px, 4.8vw, 29px);
+      font-weight: 700;
+      color: var(--gold);
+      animation: slideLeftToRight 8s linear infinite;
     }
-    @keyframes sleighRide {
-      0% { transform: translateX(-35%); }
-      50% { transform: translateX(35%); }
-      100% { transform: translateX(-35%); }
+    @keyframes slideLeftToRight {
+      0% { transform: translateX(-105%); }
+      100% { transform: translateX(135%); }
     }
-    h1 { font-size: clamp(22px, 5vw, 32px); color: var(--gold); }
     .sub, .meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     input[type="text"], select {
@@ -208,8 +208,9 @@
     </div>
 
     <section class="card">
-      <div class="stage"><div class="sleigh">🦌🛷🎅🎄✨🔔🧝</div></div>
-      <h1>YILBAŞI ÇEKİLİŞİ v2.0</h1>
+      <div class="stage">
+        <h1 class="sleigh-title">🛷🎅 YILBAŞI ÇEKİLİŞİ v2.0</h1>
+      </div>
       <p class="sub">Önce adını seç, sonra gizli kura çek; sıradaki kişiye geçince perde iner.</p>
     </section>
 
@@ -499,9 +500,7 @@
       curtainEl.style.display = "none";
       winnerEl.style.display = "block";
       winnerEl.textContent = currentDraw.isTroll ? `🪨 ${currentDraw.chosen}` : `🎁 ${currentDraw.chosen}`;
-      statusEl.textContent = currentDraw.isTroll
-        ? `${currentDraw.giver} → TROLL SONUCU`
-        : `${currentDraw.giver} → Hediyesi`;
+      statusEl.textContent = "";
       detailEl.textContent = currentDraw.joke;
       revealBtn.style.display = "none";
       playRevealFanfare(currentDraw.isTroll);
