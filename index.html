@@ -24,8 +24,8 @@
   <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
 
   <script src="/assets/bg-fx.js"></script>
-  <script src="/yilbasi/cekilis.js?v=2"></script>
-  <script src="/yilbasi/tombala.js?v=2"></script>
+  <script src="/yilbasi/cekilis.js?v=3"></script>
+  <script src="/yilbasi/tombala.js?v=3"></script>
   <script>
     let activeRoute = "home";
     let activeCategory = "yilbasi";
@@ -161,6 +161,32 @@
       });
     }
 
+    function mountTombala() {
+      const root = document.getElementById("tombalaRoot");
+      if (!root) return;
+      if (typeof window.initTombala === "function") {
+        cleanupRoute = window.initTombala();
+        return;
+      }
+      root.innerHTML = `<section class="card"><p class="sub">Tombala modülü yükleniyor...</p></section>`;
+      const s = document.createElement("script");
+      s.src = `/yilbasi/tombala.js?v=${Date.now()}`;
+      s.onload = () => {
+        if (typeof window.initTombala === "function") {
+          cleanupRoute = window.initTombala();
+        }
+      };
+      s.onerror = () => {
+        root.innerHTML = `
+          <section class="card">
+            <h2 style="color:var(--red);">Tombala modülü yüklenemedi</h2>
+            <p class="sub"><code>/yilbasi/tombala.js</code> yanıt vermedi. <a href="/" data-nav="home">Ana sayfaya dön</a>.</p>
+          </section>
+        `;
+      };
+      document.body.appendChild(s);
+    }
+
     function renderView(route, push = true) {
       if (typeof cleanupRoute === "function") { cleanupRoute(); cleanupRoute = null; }
       const nextRoute = views[route] ? route : "home";
@@ -177,21 +203,7 @@
       if (activeRoute === "yilbasi" && typeof window.initCekilis === "function") {
         cleanupRoute = window.initCekilis();
       }
-      if (activeRoute === "tombala") {
-        if (typeof window.initTombala === "function") {
-          cleanupRoute = window.initTombala();
-        } else {
-          const root = document.getElementById("tombalaRoot");
-          if (root) {
-            root.innerHTML = `
-              <section class="card">
-                <h2 style="color:var(--red);">Tombala modülü yüklenemedi</h2>
-                <p class="sub">Sayfayı <strong>Ctrl + F5</strong> ile yenileyin veya ana sayfadan tekrar girin.</p>
-              </section>
-            `;
-          }
-        }
-      }
+      if (activeRoute === "tombala") mountTombala();
     }
 
     document.addEventListener("click", (e) => {
