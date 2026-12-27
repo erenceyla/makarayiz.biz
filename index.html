@@ -25,7 +25,7 @@
 
   <script src="/assets/bg-fx.js"></script>
   <script src="/yilbasi/cekilis.js"></script>
-  <script src="/yilbasi/tombala.js"></script>
+  <script src="/yilbasi/tombala.js?v=final"></script>
   <script>
     let activeRoute = "home";
     let activeCategory = "yilbasi";
@@ -58,7 +58,7 @@
               <p>Gizli perde, 8-bit sesler, voxel elfler ve Troll Mod.</p>
             </a>
             <a class="menu-card" href="/yilbasi/tombala/" data-nav="tombala" data-cat="yilbasi">
-              <span class="tag tag-soon">Taslak</span>
+              <span class="tag">Hazır</span>
               <h2>🎱 Online Tombala</h2>
               <p>Şifreli lobi, moderatör taş çekimi ve dijital kartlar.</p>
             </a>
@@ -177,8 +177,20 @@
       if (activeRoute === "yilbasi" && typeof window.initCekilis === "function") {
         cleanupRoute = window.initCekilis();
       }
-      if (activeRoute === "tombala" && typeof window.initTombala === "function") {
-        cleanupRoute = window.initTombala();
+      if (activeRoute === "tombala") {
+        if (typeof window.initTombala === "function") {
+          cleanupRoute = window.initTombala();
+        } else {
+          const root = document.getElementById("tombalaRoot");
+          if (root) {
+            root.innerHTML = `
+              <section class="card">
+                <h2 style="color:var(--red);">Tombala modülü yüklenemedi</h2>
+                <p class="sub">Sayfayı <strong>Ctrl + F5</strong> ile yenileyin veya ana sayfadan tekrar girin.</p>
+              </section>
+            `;
+          }
+        }
       }
     }
 
