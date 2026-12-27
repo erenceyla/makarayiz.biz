@@ -24,6 +24,7 @@
   <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
 
   <script src="/assets/bg-fx.js"></script>
+  <script src="/yilbasi/tombala.js"></script>
   <script>
     let activeRoute = "home";
     let activeCategory = "yilbasi";
@@ -56,9 +57,9 @@
               <p>Gizli perde, 8-bit sesler, voxel elfler ve Troll Mod.</p>
             </a>
             <a class="menu-card" href="/yilbasi/tombala/" data-nav="tombala" data-cat="yilbasi">
-              <span class="tag tag-soon">Yakında</span>
+              <span class="tag tag-soon">Taslak</span>
               <h2>🎱 Online Tombala</h2>
-              <p>Oda kodu, dijital kartlar ve sıradaki lobi modülü.</p>
+              <p>Şifreli lobi, moderatör taş çekimi ve dijital kartlar.</p>
             </a>
             <a class="menu-card" href="/oyunlar/taboo/" data-nav="taboo" data-cat="party">
               <span class="tag tag-soon">Yakında</span>
@@ -121,12 +122,11 @@
       `,
       tombala: () => `
         <div class="wrap">
-          <div class="top"><a class="back" href="/" data-nav="home">← Ana Sayfa</a></div>
-          <section class="card">
-            <span class="tag tag-soon">Yakında</span>
-            <h1 class="title-static" style="text-align:left; margin-top:6px;">ONLINE TOMBALA</h1>
-            <p class="sub">Yılbaşı menüsündeki lobi modülü ayrı dosya olarak hazırlanıyor.</p>
-          </section>
+          <div class="top">
+            <a class="back" href="/" data-nav="home">← Ana Sayfa</a>
+            <a class="btn btn-ghost" href="/yilbasi/" data-nav="yilbasi">🎄 Çekiliş</a>
+          </div>
+          <div id="tombalaRoot"></div>
         </div>
       `,
       taboo: () => `
@@ -152,8 +152,7 @@
     };
 
     function applyCategoryFilter() {
-      const cards = document.querySelectorAll(".menu-card[data-cat]");
-      cards.forEach((card) => {
+      document.querySelectorAll(".menu-card[data-cat]").forEach((card) => {
         card.style.display = card.dataset.cat === activeCategory ? "" : "none";
       });
       document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => {
@@ -204,9 +203,8 @@
           ctx.closePath();
           ctx.fillStyle = baseColor;
           ctx.fill();
-          if (f.shade > 0) ctx.fillStyle = `rgba(4,7,14,${f.shade})`;
-          else if (f.shade < 0) ctx.fillStyle = `rgba(255,255,255,${Math.abs(f.shade)})`;
-          if (f.shade !== 0) ctx.fill();
+          if (f.shade > 0) { ctx.fillStyle = `rgba(4,7,14,${f.shade})`; ctx.fill(); }
+          else if (f.shade < 0) { ctx.fillStyle = `rgba(255,255,255,${Math.abs(f.shade)})`; ctx.fill(); }
         }
       };
 
@@ -375,6 +373,9 @@
       if (push && routeChanged) history.pushState({ route: activeRoute }, "", routePaths[activeRoute]);
       if (activeRoute === "home") applyCategoryFilter();
       if (activeRoute === "yilbasi") cleanupRoute = initRaffle();
+      if (activeRoute === "tombala" && typeof window.initTombala === "function") {
+        cleanupRoute = window.initTombala();
+      }
     }
 
     document.addEventListener("click", (e) => {
