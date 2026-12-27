@@ -1,5 +1,3 @@
-
-Tam ekrandan çıkmak için Esc tuşuna basın
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -85,12 +83,11 @@ Tam ekrandan çıkmak için Esc tuşuna basın
       color: var(--green);
       border-color: rgba(56, 217, 150, 0.55);
     }
-    /* Ağaç + MUTLU YILLAR için genişletilmiş boşluk (kartları aşağı indirir) */
     .hero-spacer {
       position: relative;
       z-index: 1;
       width: 100%;
-      height: clamp(610px, 84vh, 860px);
+      height: clamp(660px, 88vh, 920px);
       pointer-events: none;
     }
     .menu-wrap {
@@ -156,7 +153,6 @@ Tam ekrandan çıkmak için Esc tuşuna basın
       padding: 10px 16px 26px;
       opacity: 0.78;
     }
-    /* Gizli YouTube IFrame oynatıcı */
     #yt-player-wrap {
       position: fixed;
       width: 1px;
@@ -176,8 +172,7 @@ Tam ekrandan çıkmak için Esc tuşuna basın
   <header class="topbar">
     <div class="brand"><span class="dot"></span><span>makarayiz.biz</span></div>
     <div class="controls">
-      <button class="btn-top" id="replayBtn" type="button">↻ Yeniden Kur</button>
-      <button class="btn-top" id="musicBtn" type="button">▶ Oynat</button>
+      <button class="btn-top" id="musicBtn" type="button">❚❚ Duraklat</button>
       <a class="btn-top" href="https://open.spotify.com/intl-tr/track/30zhsDEg7ugvGBEwk6d274?si=5643c1ff9f054490&nd=1&dlsi=f86986e6f23142ad" target="_blank" rel="noopener noreferrer">Rousseau ↗</a>
     </div>
   </header>
@@ -203,7 +198,7 @@ Tam ekrandan çıkmak için Esc tuşuna basın
   <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
 
   <script>
-    // ===== 1. TAM EKRAN ASCII / MATRIX 3D ÇAM AĞACI + KARLA OLUŞAN "MUTLU YILLAR" =====
+    // ===== 1. TAM EKRAN ASCII / MATRIX 3D ÇAM AĞACI + BEYAZ KARLA OLUŞAN "MUTLU YILLAR" =====
     (function () {
       const canvas = document.getElementById("treeCanvas");
       if (!canvas) return;
@@ -319,8 +314,7 @@ Tam ekrandan çıkmak için Esc tuşuna basın
                 sx: offsetX + x + (rnd(seed + 11) - 0.5) * 140,
                 sy: textTopY - 85 - rnd(seed + 23) * 240,
                 delay: rnd(seed + 37) * 5.2,
-                dur: 1.4 + rnd(seed + 53) * 1.1,
-                gold: rnd(seed + 71) > 0.72
+                dur: 1.4 + rnd(seed + 53) * 1.1
               });
             }
           }
@@ -328,22 +322,19 @@ Tam ekrandan çıkmak için Esc tuşuna basın
         textParticles = list;
       }
 
-      let startTime = performance.now();
+      const startTime = performance.now();
       let angle = 0;
-      const CYCLE_LEN = 34.0;
-
-      window.__replayTree = () => { startTime = performance.now(); };
-      document.getElementById("replayBtn")?.addEventListener("click", window.__replayTree);
+      // Tamamlanmış ağacın ekranda kalma süresi iki katına çıkarıldı (~12s kurulum + ~44s tam kurulu hal = 56s)
+      const CYCLE_LEN = 56.0;
 
       function getLayout(w, h) {
         const heroTop = 54;
         const heroH = Math.max(460, Math.min(h * 0.70, 720));
-        // Ağaç biraz daha büyük (0.355 -> 0.405), ama tepe yıldız üstte kesilmeden
         const scale = Math.min(w * 0.34, heroH * 0.405);
         const cx = w * 0.5;
         const cy = heroTop + heroH * 0.51;
-        // MUTLU YILLAR yazısı ağacın ve hediye kutularının net altında (üst üste binmez)
-        const textTopY = cy + scale * 1.14 + 62;
+        // MUTLU YILLAR yazısı 3 satır (~54px) daha aşağı indirildi
+        const textTopY = cy + scale * 1.14 + 116;
         return { cx, cy, scale, textTopY };
       }
 
@@ -452,9 +443,10 @@ Tam ekrandan çıkmak için Esc tuşuna basın
           ctx.fillText(item.p.char, item.sx, item.sy);
         }
 
-        // Karla oluşan MUTLU YILLAR (ağacın altında ayrı alanda)
+        // Karla oluşan MUTLU YILLAR (sadece beyaz)
         const textBaseTime = cycle - 11.2;
         if (textBaseTime > 0 && textParticles.length > 0) {
+          ctx.fillStyle = "#ffffff";
           for (let i = 0; i < textParticles.length; i++) {
             const pt = textParticles[i];
             const localT = textBaseTime - pt.delay;
@@ -463,9 +455,8 @@ Tam ekrandan çıkmak için Esc tuşuna basın
             const e = 1 - Math.pow(1 - p, 3);
             const px = pt.sx + (pt.tx - pt.sx) * e;
             const py = pt.sy + (pt.ty - pt.sy) * e;
-            const sparkle = p >= 1 ? (0.78 + 0.22 * Math.sin(elapsed * 3.5 + i)) : 0.92;
+            const sparkle = p >= 1 ? (0.80 + 0.20 * Math.sin(elapsed * 3.5 + i)) : 0.92;
             ctx.globalAlpha = Math.min(1, p * sparkle);
-            ctx.fillStyle = pt.gold ? "#f5c84c" : "#f1f5f9";
             ctx.fillRect(px, py, p >= 1 ? 2.8 : 2.1, p >= 1 ? 2.8 : 2.1);
           }
         }
@@ -479,23 +470,29 @@ Tam ekrandan çıkmak için Esc tuşuna basın
       requestAnimationFrame(draw);
     })();
 
-    // ===== 2. YOUTUBE IFRAME API (Start/Pause ile Rousseau - Carol of the Bells) =====
+    // ===== 2. YOUTUBE IFRAME API (Otomatik başlatma + ilk tıklamada açılma desteği) =====
     (function () {
       const btn = document.getElementById("musicBtn");
       let player = null;
       let isReady = false;
       let isPlaying = false;
-      let pendingPlay = false;
+      let userPaused = false;
 
       const tag = document.createElement("script");
       tag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(tag);
 
+      function updateBtn(playing) {
+        isPlaying = playing;
+        btn.classList.toggle("playing", playing);
+        btn.textContent = playing ? "❚❚ Duraklat" : "▶ Oynat";
+      }
+
       window.onYouTubeIframeAPIReady = function () {
         player = new YT.Player("yt-player", {
           videoId: "Z3bNAvaQihA",
           playerVars: {
-            autoplay: 0,
+            autoplay: 1,
             controls: 0,
             loop: 1,
             playlist: "Z3bNAvaQihA",
@@ -505,35 +502,45 @@ Tam ekrandan çıkmak için Esc tuşuna basın
           events: {
             onReady: function () {
               isReady = true;
-              if (pendingPlay) {
-                pendingPlay = false;
+              try {
+                player.unMute();
                 player.playVideo();
-              }
+              } catch (_) {}
             },
             onStateChange: function (e) {
               if (e.data === YT.PlayerState.PLAYING) {
-                isPlaying = true;
-                btn.classList.add("playing");
-                btn.textContent = "❚❚ Duraklat";
+                updateBtn(true);
               } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
-                isPlaying = false;
-                btn.classList.remove("playing");
-                btn.textContent = "▶ Oynat";
+                updateBtn(false);
               }
             }
           }
         });
       };
 
-      btn?.addEventListener("click", function () {
+      // Tarayıcı sesli otomatik başlatmayı engellerse sayfadaki ilk kullanıcı etkileşiminde başlat
+      function unlockOnFirstInteract(e) {
+        if (e.target === btn || userPaused || !isReady || isPlaying) return;
+        try {
+          player.unMute();
+          player.playVideo();
+        } catch (_) {}
+      }
+      document.addEventListener("pointerdown", unlockOnFirstInteract, { passive: true });
+      document.addEventListener("keydown", unlockOnFirstInteract, { passive: true });
+
+      btn?.addEventListener("click", function (e) {
+        e.stopPropagation();
         if (!isReady || !player) {
-          pendingPlay = true;
           btn.textContent = "⏳ Yükleniyor...";
           return;
         }
         if (isPlaying) {
+          userPaused = true;
           player.pauseVideo();
         } else {
+          userPaused = false;
+          player.unMute();
           player.playVideo();
         }
       });
@@ -541,4 +548,3 @@ Tam ekrandan çıkmak için Esc tuşuna basın
   </script>
 </body>
 </html>
-index.html görüntüleniyor.
