@@ -13,6 +13,15 @@
     { name: "Pembe", bg: "#d95b96", dark: "#8f315d", text: "#fff" }
   ];
 
+  function createLobbySeed() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0] || 20261227;
+    }
+    return ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 20261227;
+  }
+
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -24,14 +33,16 @@
     };
   }
 
-  function generateCardById(cardId) {
+  function generateCardById(cardId, deckSeed = 2026) {
     const colRanges = [
       [1, 9], [10, 19], [20, 29], [30, 39], [40, 49],
       [50, 59], [60, 69], [70, 79], [80, 90]
     ];
 
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const rng = mulberry32(cardId * 9973 + 2026 + attempt * 131);
+    const baseSeed = (deckSeed ^ Math.imul(cardId, 2654435761)) >>> 0;
+
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const rng = mulberry32((baseSeed + Math.imul(attempt + 1, 9973)) >>> 0);
       const grid = Array.from({ length: 3 }, () => Array(9).fill(null));
       const colCounts = Array(9).fill(0);
 
@@ -58,6 +69,22 @@
       }
 
       if (colCounts.every((cnt) => cnt >= 1)) {
+        // Her sütunda küçük sayı yukarıda, büyük sayı aşağıda olacak şekilde yeniden yerleştir
+        for (let c = 0; c < 9; c++) {
+          const slots = [];
+          const vals = [];
+          for (let r = 0; r < 3; r++) {
+            if (grid[r][c] !== null) {
+              slots.push(r);
+              vals.push(grid[r][c]);
+            }
+          }
+          vals.sort((a, b) => a - b);
+          slots.forEach((r, idx) => {
+            grid[r][c] = vals[idx];
+          });
+        }
+
         return {
           id: cardId,
           palette: CARD_PALETTES[(cardId - 1) % CARD_PALETTES.length],
@@ -67,18 +94,25 @@
       }
     }
 
-    return generateCardById(cardId);
+    return generateCardById(cardId, (deckSeed + 1) >>> 0);
   }
 
-  const ALL_CARDS = Array.from({ length: TOTAL_CARDS }, (_, i) => generateCardById(i + 1));
+  function buildDeckForLobby(lobby) {
+    const seed = lobby && typeof lobby.deckSeed === "number" ? lobby.deckSeed : 2026;
+    return Array.from({ length: TOTAL_CARDS }, (_, i) => generateCardById(i + 1, seed));
+  }
 
-  function getCardById(id) {
-    return ALL_CARDS.find((c) => c.id === Number(id)) || null;
+  function getCardById(deck, id) {
+    return deck.find((c) => c.id === Number(id)) || null;
   }
 
   function loadLobby() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (parsed && typeof parsed.deckSeed !== "number") {
+        parsed.deckSeed = createLobbySeed();
+      }
+      return parsed;
     } catch (_) {
       return null;
     }
@@ -117,13 +151,13 @@
     } catch (_) {}
   }
 
-  function evaluateAchievements(lobby) {
+  function evaluateAchievements(lobby, deck) {
     const drawnSet = new Set(lobby.drawn);
     if (!lobby.milestones) lobby.milestones = { cinko1: [], cinko2: [], tombala: [] };
 
     const newAlerts = [];
     Object.entries(lobby.cardClaims || {}).forEach(([cardId, playerName]) => {
-      const card = getCardById(cardId);
+      const card = getCardById(deck, cardId);
       if (!card) return;
 
       let fullRows = 0;
@@ -245,13 +279,12 @@
       }
       .tb-card-no-badge {
         width: 84%; height: 84%; border-radius: 50%;
-        display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+        display: inline-flex; align-items: center; justify-content: center;
         font-weight: 900; line-height: 1;
         border: 2px solid rgba(255, 255, 255, 0.72);
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
       }
-      .tb-card-no-badge small { font-size: 8px; opacity: 0.9; margin-bottom: 1px; }
-      .tb-card-no-badge span { font-size: clamp(11px, 1.5vw, 15px); }
+      .tb-card-no-badge span { font-size: clamp(13px, 1.8vw, 19px); }
       .tb-row-complete .tb-cell.num.auto-marked {
         box-shadow: 0 0 0 2px #4ade80, inset 0 0 0 2px #4ade80;
       }
@@ -291,17 +324,11 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 34, 62, 0.65);
       }
-      .tb-tracker::-webkit-scrollbar {
-        width: 7px;
-      }
-      .tb-tracker::-webkit-scrollbar-track {
-        background: rgba(12, 28, 52, 0.75);
-        border-radius: 999px;
-      }
+      .tb-tracker::-webkit-scrollbar { width: 7px; }
+      .tb-tracker::-webkit-scrollbar-track { background: rgba(12, 28, 52, 0.75); border-radius: 999px; }
       .tb-tracker::-webkit-scrollbar-thumb {
         background: linear-gradient(180deg, rgba(56, 189, 248, 0.7), rgba(29, 120, 193, 0.75));
-        border-radius: 999px;
-        border: 1px solid rgba(147, 197, 253, 0.35);
+        border-radius: 999px; border: 1px solid rgba(147, 197, 253, 0.35);
       }
       .tb-tracker::-webkit-scrollbar-thumb:hover {
         background: linear-gradient(180deg, rgba(125, 211, 252, 0.9), rgba(37, 99, 235, 0.9));
@@ -327,6 +354,10 @@
     let drawTimer = null;
     let isDrawing = false;
 
+    function getDeck() {
+      return buildDeckForLobby(lobby);
+    }
+
     function getMyCardId() {
       if (!lobby || !me) return null;
       const found = Object.entries(lobby.cardClaims || {}).find(([, name]) => name === me.name);
@@ -335,12 +366,13 @@
 
     function drawOneBall() {
       if (!lobby || lobby.drawn.length >= 90) return;
+      const deck = getDeck();
       let num;
       do {
         num = 1 + Math.floor(Math.random() * 90);
       } while (lobby.drawn.includes(num));
       lobby.drawn.push(num);
-      const alerts = evaluateAchievements(lobby);
+      const alerts = evaluateAchievements(lobby, deck);
       if (alerts.length) {
         activeAlert = alerts[alerts.length - 1];
         playFanfare(activeAlert.kind);
@@ -365,10 +397,10 @@
       }, 520);
     }
 
-    function ownersOfNumber(num) {
+    function ownersOfNumber(deck, num) {
       const owners = [];
       Object.entries(lobby.cardClaims || {}).forEach(([cardId, playerName]) => {
-        const card = getCardById(cardId);
+        const card = getCardById(deck, cardId);
         if (card && card.flat.includes(num)) owners.push(playerName);
       });
       return owners;
@@ -450,7 +482,7 @@
       if (!lobby || !me) {
         root.innerHTML = `
           <section class="card">
-            <span class="tag">v2.3 • 35 Kart</span>
+            <span class="tag">v2.4 • 35 Kart</span>
             <h1 class="title-static" style="text-align:left; margin-top:6px;">ONLINE TOMBALA</h1>
             <p class="sub">Moderatör olarak lobi kur veya mevcut lobiye kullanıcı adınla katılıp 35 kapalı karttan birini seç.</p>
           </section>
@@ -486,6 +518,7 @@
 
           lobby = {
             name, pass, mod: modName, players: [modName], cardClaims: {},
+            deckSeed: createLobbySeed(),
             started: false, drawn: [], milestones: { cinko1: [], cinko2: [], tombala: [] }, lastAlert: null
           };
           me = { name: modName, isMod: true };
@@ -521,8 +554,9 @@
         return;
       }
 
+      const deck = getDeck();
       const myCardId = getMyCardId();
-      const myCard = myCardId ? getCardById(myCardId) : null;
+      const myCard = myCardId ? getCardById(deck, myCardId) : null;
       const claims = lobby.cardClaims || {};
 
       if (!myCard) {
@@ -538,7 +572,7 @@
           </section>
           <section class="card">
             <div class="tb-deck-grid">
-              ${ALL_CARDS.map((card) => {
+              ${deck.map((card) => {
                 const takenBy = claims[card.id];
                 return `
                   <button type="button" class="tb-card-back" data-pick="${card.id}" ${takenBy ? "disabled" : ""}
@@ -569,7 +603,7 @@
       const drawnSet = new Set(lobby.drawn);
       const lastBall = lobby.drawn.length ? lobby.drawn[lobby.drawn.length - 1] : null;
       const trackerRows = [...lobby.drawn].reverse().map((num) => {
-        const owners = ownersOfNumber(num);
+        const owners = ownersOfNumber(deck, num);
         return `
           <div class="tb-tracker-row">
             <strong style="color:var(--gold); min-width:30px;">${num}</strong>
@@ -669,7 +703,7 @@
                     return `
                       <div class="tb-cell" style="background:transparent; border-color:transparent;">
                         <div class="tb-card-no-badge" style="background:${myCard.palette.bg}; color:${myCard.palette.text};">
-                          <small>NO</small><span>${myCard.id}</span>
+                          <span>${myCard.id}</span>
                         </div>
                       </div>
                     `;
