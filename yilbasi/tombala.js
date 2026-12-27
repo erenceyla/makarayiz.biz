@@ -1,6 +1,7 @@
 (function () {
   const STORAGE_KEY = "makarayiz_tombala_lobby_v2";
   const TOTAL_CARDS = 35;
+  const BADGE_CELL = { r: 1, c: 0 };
 
   const CARD_PALETTES = [
     { name: "Kırmızı", bg: "#d93838", dark: "#8e1e1e", text: "#fff" },
@@ -35,10 +36,14 @@
       const colCounts = Array(9).fill(0);
 
       for (let r = 0; r < 3; r++) {
-        const candidates = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => {
-          const diff = colCounts[a] - colCounts[b];
-          return diff !== 0 ? diff : rng() - 0.5;
-        });
+        const blockedCol = r === BADGE_CELL.r ? BADGE_CELL.c : -1;
+        const candidates = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+          .filter((c) => c !== blockedCol)
+          .sort((a, b) => {
+            const diff = colCounts[a] - colCounts[b];
+            return diff !== 0 ? diff : rng() - 0.5;
+          });
+
         const cols = candidates.slice(0, 5).sort((a, b) => a - b);
 
         cols.forEach((c) => {
@@ -212,9 +217,9 @@
         display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px;
       }
       .tb-cell {
-        height: 52px; border-radius: 8px;
+        aspect-ratio: 1 / 1; width: 100%; border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 16px;
+        font-weight: 800; font-size: clamp(12px, 1.8vw, 18px);
         border: 1px solid rgba(0,0,0,0.18);
         position: relative;
       }
@@ -225,18 +230,15 @@
         background: #111827; color: #f5c84c;
         box-shadow: inset 0 0 0 2px #f5c84c;
       }
-      .tb-cell.num.auto-marked::after {
-        content: "✓"; position: absolute; top: 3px; right: 6px;
-        font-size: 11px; color: #4ade80; font-weight: 900;
-      }
       .tb-card-no-badge {
-        width: 44px; height: 44px; border-radius: 999px;
+        width: 84%; height: 84%; border-radius: 50%;
         display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
         font-weight: 900; line-height: 1;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.35);
+        border: 2px solid rgba(255, 255, 255, 0.72);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
       }
-      .tb-card-no-badge small { font-size: 8px; opacity: 0.85; margin-bottom: 1px; }
-      .tb-card-no-badge span { font-size: 14px; }
+      .tb-card-no-badge small { font-size: 8px; opacity: 0.9; margin-bottom: 1px; }
+      .tb-card-no-badge span { font-size: clamp(11px, 1.5vw, 15px); }
       .tb-row-complete .tb-cell.num.auto-marked {
         box-shadow: 0 0 0 2px #4ade80, inset 0 0 0 2px #4ade80;
       }
@@ -273,11 +275,30 @@
       }
       .tb-tracker {
         max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+        padding-right: 6px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 34, 62, 0.65);
+      }
+      .tb-tracker::-webkit-scrollbar {
+        width: 7px;
+      }
+      .tb-tracker::-webkit-scrollbar-track {
+        background: rgba(12, 28, 52, 0.75);
+        border-radius: 999px;
+      }
+      .tb-tracker::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(56, 189, 248, 0.7), rgba(29, 120, 193, 0.75));
+        border-radius: 999px;
+        border: 1px solid rgba(147, 197, 253, 0.35);
+      }
+      .tb-tracker::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(125, 211, 252, 0.9), rgba(37, 99, 235, 0.9));
       }
       .tb-tracker-row {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 6px 10px; border-radius: 8px; background: rgba(4,7,14,0.6);
-        border: 1px solid rgba(255,255,255,0.08); font-size: 13px;
+        display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+        padding: 6px 12px; border-radius: 8px;
+        background: rgba(11, 26, 48, 0.72);
+        border: 1px solid rgba(56, 189, 248, 0.16); font-size: 13px;
       }
     `;
     document.head.appendChild(style);
@@ -417,7 +438,7 @@
       if (!lobby || !me) {
         root.innerHTML = `
           <section class="card">
-            <span class="tag">v2 • 35 Kart</span>
+            <span class="tag">v2.2 • 35 Kart</span>
             <h1 class="title-static" style="text-align:left; margin-top:6px;">ONLINE TOMBALA</h1>
             <p class="sub">Moderatör olarak lobi kur veya mevcut lobiye kullanıcı adınla katılıp 35 kapalı karttan birini seç.</p>
           </section>
@@ -539,9 +560,9 @@
         const owners = ownersOfNumber(num);
         return `
           <div class="tb-tracker-row">
-            <strong style="color:var(--gold); min-width:34px;">${num}</strong>
-            <span style="opacity:0.6;">→</span>
-            <span style="flex:1; text-align:right;">${owners.length ? owners.join(", ") : "—"}</span>
+            <strong style="color:var(--gold); min-width:30px;">${num}</strong>
+            <span style="opacity:0.65;">→</span>
+            <span>${owners.length ? owners.join(", ") : "—"}</span>
           </div>
         `;
       }).join("");
@@ -632,10 +653,10 @@
                 const nums = row.filter((n) => n !== null);
                 const rowDone = nums.length === 5 && nums.every((n) => drawnSet.has(n));
                 return row.map((num, cIdx) => {
-                  if (rIdx === 1 && cIdx === 0 && num === null) {
+                  if (rIdx === BADGE_CELL.r && cIdx === BADGE_CELL.c) {
                     return `
                       <div class="tb-cell" style="background:transparent; border-color:transparent;">
-                        <div class="tb-card-no-badge" style="background:${myCard.palette.dark}; color:${myCard.palette.text};">
+                        <div class="tb-card-no-badge" style="background:${myCard.palette.bg}; color:${myCard.palette.text};">
                           <small>NO</small><span>${myCard.id}</span>
                         </div>
                       </div>
