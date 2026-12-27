@@ -17,12 +17,66 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      <canvas id="snowCanvas"></canvas>
       font-family: "Courier New", Courier, monospace;
       background: radial-gradient(circle at top, #1b314d, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
       padding: 20px 14px 64px;
       overflow-x: hidden;
+      <script>
+  // Tam ekran kar yağma efekti (ana sayfa ile aynı)
+  (function () {
+    const canvas = document.getElementById("snowCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const rnd = (s) => {
+      const x = Math.sin(s * 9999.13) * 43758.5453;
+      return x - Math.floor(x);
+    };
+
+    const snow = Array.from({ length: 210 }, (_, i) => ({
+      x: rnd(i + 900),
+      y: rnd(i + 1200),
+      v: 0.0009 + rnd(i + 1500) * 0.0018,
+      drift: (rnd(i + 2100) - 0.5) * 0.0005,
+      c: rnd(i + 1800) > 0.65 ? "*" : (rnd(i + 1850) > 0.5 ? "+" : ".")
+    }));
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.font = "11px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(226, 232, 240, 0.68)";
+
+      for (const s of snow) {
+        s.y = (s.y + s.v) % 1;
+        s.x = (s.x + s.drift + 1) % 1;
+        ctx.fillText(s.c, s.x * w, s.y * h);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(draw);
+  })();
+</script>
     }
     .snow, .confetti {
       position: fixed;
@@ -31,6 +85,15 @@
       overflow: hidden;
       z-index: 0;
     }
+    #snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
     .flake {
       position: absolute;
       top: -16px;
