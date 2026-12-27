@@ -1,3 +1,5 @@
+
+Tam ekrandan çıkmak için Esc tuşuna basın
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -24,7 +26,6 @@
       overflow-x: hidden;
       position: relative;
     }
-    /* Tüm ekranı kaplayan arka plan animasyonu */
     #treeCanvas {
       position: fixed;
       inset: 0;
@@ -84,12 +85,12 @@
       color: var(--green);
       border-color: rgba(56, 217, 150, 0.55);
     }
-    /* Ağaç için boşluk bırakan orta alan */
+    /* Ağaç + MUTLU YILLAR için genişletilmiş boşluk (kartları aşağı indirir) */
     .hero-spacer {
       position: relative;
       z-index: 1;
       width: 100%;
-      height: clamp(460px, 68vh, 690px);
+      height: clamp(610px, 84vh, 860px);
       pointer-events: none;
     }
     .menu-wrap {
@@ -98,7 +99,7 @@
       max-width: 860px;
       width: 100%;
       margin: 0 auto;
-      padding: 12px 18px 28px;
+      padding: 16px 18px 28px;
     }
     .menu-label {
       color: var(--muted);
@@ -155,24 +156,36 @@
       padding: 10px 16px 26px;
       opacity: 0.78;
     }
+    /* Gizli YouTube IFrame oynatıcı */
+    #yt-player-wrap {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      left: -9999px;
+      top: -9999px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
   <canvas id="treeCanvas"></canvas>
+  <div id="yt-player-wrap"><div id="yt-player"></div></div>
 
   <header class="topbar">
     <div class="brand"><span class="dot"></span><span>makarayiz.biz</span></div>
     <div class="controls">
       <button class="btn-top" id="replayBtn" type="button">↻ Yeniden Kur</button>
-      <button class="btn-top" id="musicBtn" type="button">♪ Rousseau: KAPALI</button>
-      <a class="btn-top" href="https://open.spotify.com/intl-tr/track/30zhsDEg7ugvGBEwk6d274?si=5643c1ff9f054490" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
+      <button class="btn-top" id="musicBtn" type="button">▶ Oynat</button>
+      <a class="btn-top" href="https://open.spotify.com/intl-tr/track/30zhsDEg7ugvGBEwk6d274?si=5643c1ff9f054490&nd=1&dlsi=f86986e6f23142ad" target="_blank" rel="noopener noreferrer">Rousseau ↗</a>
     </div>
   </header>
 
   <main class="hero-spacer"></main>
 
   <section class="menu-wrap">
-    <div class="menu-label">✦ Menü & Uygulamalar ✦</div>
+    <div class="menu-label">UYGULAMALAR</div>
     <div class="menu-grid">
       <a class="menu-card" href="./yilbasi/">
         <span class="tag">Hazır</span>
@@ -202,12 +215,11 @@
         return x - Math.floor(x);
       };
 
-      // Nokta bulutu: stage (0: ağaç, 1: girland, 2: süs, 3: hediye, 4: yıldız)
       const pts = [];
 
-      // Ağaç gövdesi ve dallar (y: 0.96 taban -> -1.08 tepe)
-      for (let i = 0; i < 1850; i++) {
-        const t = i / 1850;
+      // Ağaç gövdesi ve dallar
+      for (let i = 0; i < 1950; i++) {
+        const t = i / 1950;
         const y = 0.96 - t * 2.02;
         const tier = Math.sin(t * Math.PI * 9) * 0.08 + 1;
         const maxR = (1 - t) * 0.96 * tier + 0.03;
@@ -225,39 +237,23 @@
         });
       }
 
-      // Altın girland şeridi
-      for (let i = 0; i < 260; i++) {
-        const t = i / 260;
+      // Altın girland
+      for (let i = 0; i < 270; i++) {
+        const t = i / 270;
         const y = 0.92 - t * 1.86;
         const r = (1 - t) * 0.95 + 0.04;
         const ang = t * Math.PI * 11;
-        pts.push({
-          x: Math.cos(ang) * r,
-          y,
-          z: Math.sin(ang) * r,
-          hNorm: t,
-          stage: 1,
-          color: "#f5c84c",
-          char: "*"
-        });
+        pts.push({ x: Math.cos(ang) * r, y, z: Math.sin(ang) * r, hNorm: t, stage: 1, color: "#f5c84c", char: "*" });
       }
 
       // Renkli cam süsler
       const bulbColors = ["#ff4d5a", "#60a5fa", "#f5c84c", "#f472b6", "#e2e8f0"];
-      for (let i = 0; i < 130; i++) {
+      for (let i = 0; i < 135; i++) {
         const t = 0.08 + rnd(i + 41) * 0.82;
         const y = 0.94 - t * 1.92;
         const r = (1 - t) * 0.92 + 0.03;
         const ang = rnd(i + 83) * Math.PI * 2;
-        pts.push({
-          x: Math.cos(ang) * r,
-          y,
-          z: Math.sin(ang) * r,
-          hNorm: t,
-          stage: 2,
-          color: bulbColors[i % bulbColors.length],
-          char: "@"
-        });
+        pts.push({ x: Math.cos(ang) * r, y, z: Math.sin(ang) * r, hNorm: t, stage: 2, color: bulbColors[i % bulbColors.length], char: "@" });
       }
 
       // Hediye kutuları (tabanda)
@@ -267,40 +263,23 @@
         { cx: 0.02,  cz: 0.48, w: 0.20, h: 0.17, col: "#60a5fa" }
       ];
       boxes.forEach((b, bi) => {
-        for (let k = 0; k < 68; k++) {
+        for (let k = 0; k < 70; k++) {
           const u = (rnd(bi * 100 + k) - 0.5) * b.w;
           const v = (rnd(bi * 200 + k) - 0.5) * b.w;
           const dy = rnd(bi * 300 + k) * b.h;
-          pts.push({
-            x: b.cx + u,
-            y: 1.04 - dy,
-            z: b.cz + v,
-            hNorm: dy / b.h,
-            stage: 3,
-            color: b.col,
-            char: "#"
-          });
+          pts.push({ x: b.cx + u, y: 1.04 - dy, z: b.cz + v, hNorm: dy / b.h, stage: 3, color: b.col, char: "#" });
         }
       });
 
-      // Tepe yıldızı (tamamen görünür olacak şekilde y: -1.19)
-      for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * Math.PI * 2;
+      // Tepe yıldızı
+      for (let i = 0; i < 76; i++) {
+        const a = (i / 76) * Math.PI * 2;
         const rad = (i % 2 === 0 ? 0.22 : 0.085) * (0.45 + 0.55 * rnd(i + 500));
-        pts.push({
-          x: Math.cos(a) * rad,
-          y: -1.19 + Math.sin(a) * rad,
-          z: (rnd(i + 600) - 0.5) * 0.06,
-          hNorm: 1,
-          stage: 4,
-          color: "#fde047",
-          char: "✦"
-        });
+        pts.push({ x: Math.cos(a) * rad, y: -1.19 + Math.sin(a) * rad, z: (rnd(i + 600) - 0.5) * 0.06, hNorm: 1, stage: 4, color: "#fde047", char: "✦" });
       }
 
       // Tüm ekranda kar taneleri
-      const snowCount = 190;
-      const snow = Array.from({ length: snowCount }, (_, i) => ({
+      const snow = Array.from({ length: 210 }, (_, i) => ({
         x: rnd(i + 900),
         y: rnd(i + 1200),
         v: 0.0009 + rnd(i + 1500) * 0.0018,
@@ -308,16 +287,14 @@
         c: rnd(i + 1800) > 0.65 ? "*" : (rnd(i + 1850) > 0.5 ? "+" : ".")
       }));
 
-      // Matrix sütunları (ekran genişliğine göre resize'da güncellenir)
       let matrixCols = 64;
       let drops = Array.from({ length: matrixCols }, (_, i) => (i * 19) % 45);
-
-      // Kar taneleriyle oluşan "MUTLU YILLAR" parçacıkları
       let textParticles = [];
-      function buildSnowText(w, h, treeCenterX, treeBottomY) {
+
+      function buildSnowText(w, treeCenterX, textTopY) {
         const off = document.createElement("canvas");
-        const fontSize = Math.max(22, Math.min(44, Math.floor(w * 0.036)));
-        off.width = Math.min(900, Math.floor(w * 0.9));
+        const fontSize = Math.max(24, Math.min(48, Math.floor(w * 0.038)));
+        off.width = Math.min(960, Math.floor(w * 0.92));
         off.height = fontSize + 24;
         const octx = off.getContext("2d");
         octx.fillStyle = "#ffffff";
@@ -327,10 +304,9 @@
         octx.fillText("MUTLU YILLAR", off.width / 2, off.height / 2);
 
         const data = octx.getImageData(0, 0, off.width, off.height).data;
-        const step = fontSize >= 34 ? 4 : 3;
+        const step = fontSize >= 36 ? 4 : 3;
         const list = [];
         const offsetX = treeCenterX - off.width / 2;
-        const offsetY = treeBottomY;
 
         for (let y = 0; y < off.height; y += step) {
           for (let x = 0; x < off.width; x += step) {
@@ -339,9 +315,9 @@
               const seed = y * 1000 + x;
               list.push({
                 tx: offsetX + x,
-                ty: offsetY + y,
+                ty: textTopY + y,
                 sx: offsetX + x + (rnd(seed + 11) - 0.5) * 140,
-                sy: offsetY - 90 - rnd(seed + 23) * 260,
+                sy: textTopY - 85 - rnd(seed + 23) * 240,
                 delay: rnd(seed + 37) * 5.2,
                 dur: 1.4 + rnd(seed + 53) * 1.1,
                 gold: rnd(seed + 71) > 0.72
@@ -354,20 +330,20 @@
 
       let startTime = performance.now();
       let angle = 0;
-      const CYCLE_LEN = 34.0; // Uzatılmış toplam döngü (sn)
+      const CYCLE_LEN = 34.0;
 
       window.__replayTree = () => { startTime = performance.now(); };
       document.getElementById("replayBtn")?.addEventListener("click", window.__replayTree);
 
       function getLayout(w, h) {
-        const heroTop = 58;
-        const heroH = Math.max(360, Math.min(h * 0.66, 650));
-        // Ağaç y aralığı yaklaşık [-1.41 .. +1.06] -> toplam 2.47 birim.
-        // Yıldız ve hediyelerin tamamen sığması için 0.46 yerine 0.36 ölçek kullanıyoruz.
-        const scale = Math.min(w * 0.30, heroH * 0.355);
+        const heroTop = 54;
+        const heroH = Math.max(460, Math.min(h * 0.70, 720));
+        // Ağaç biraz daha büyük (0.355 -> 0.405), ama tepe yıldız üstte kesilmeden
+        const scale = Math.min(w * 0.34, heroH * 0.405);
         const cx = w * 0.5;
-        const cy = heroTop + heroH * 0.55;
-        const textTopY = cy + scale * 1.10 + 10;
+        const cy = heroTop + heroH * 0.51;
+        // MUTLU YILLAR yazısı ağacın ve hediye kutularının net altında (üst üste binmez)
+        const textTopY = cy + scale * 1.14 + 62;
         return { cx, cy, scale, textTopY };
       }
 
@@ -382,7 +358,7 @@
         matrixCols = Math.max(28, Math.floor(w / 24));
         drops = Array.from({ length: matrixCols }, (_, i) => (i * 19) % 45);
         const { cx, textTopY } = getLayout(w, h);
-        buildSnowText(w, h, cx, textTopY);
+        buildSnowText(w, cx, textTopY);
       }
 
       function draw(now) {
@@ -394,7 +370,7 @@
         const cycle = elapsed % CYCLE_LEN;
         angle += 0.013;
 
-        // Tüm ekranda hafif Matrix yağmuru
+        // Tüm ekranda Matrix yağmuru
         ctx.font = "11px 'Courier New', monospace";
         ctx.fillStyle = "rgba(56, 217, 150, 0.085)";
         const colW = w / matrixCols;
@@ -414,7 +390,7 @@
 
         const { cx, cy, scale } = getLayout(w, h);
 
-        // Aşama 1: Yukarıdan düşen kuyruklu yıldız
+        // Kuyruklu yıldız
         const cometProg = Math.min(1, cycle / 1.8);
         if (cycle < 2.1) {
           const startX = cx - Math.min(w * 0.25, 260);
@@ -439,7 +415,7 @@
           ctx.fillText("✦", px - 6, py);
         }
 
-        // Uzatılmış aşağıdan yukarı inşa eşikleri
+        // İnşa aşamaları
         const treeProg = Math.max(0, Math.min(1, (cycle - 1.5) / 6.5));
         const garlandProg = Math.max(0, Math.min(1, (cycle - 5.0) / 4.5));
         const bulbProg = Math.max(0, Math.min(1, (cycle - 7.5) / 3.2));
@@ -461,29 +437,22 @@
             const rx = p.x * cosA - p.z * sinA;
             const rz = p.x * sinA + p.z * cosA;
             const persp = 2.65 / (2.65 + rz);
-            return {
-              sx: cx + rx * scale * persp,
-              sy: cy + p.y * scale * persp,
-              rz,
-              persp,
-              p
-            };
+            return { sx: cx + rx * scale * persp, sy: cy + p.y * scale * persp, rz, persp, p };
           })
           .sort((a, b) => b.rz - a.rz);
 
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-
         for (let i = 0; i < projected.length; i++) {
           const item = projected[i];
           const flicker = item.p.stage >= 1 ? (0.66 + 0.34 * Math.sin(elapsed * 4.5 + i)) : 0.92;
           ctx.globalAlpha = Math.max(0.24, Math.min(1, flicker * item.persp));
           ctx.fillStyle = item.p.color;
-          ctx.font = `${Math.max(10, Math.round(12.5 * item.persp))}px 'Courier New', monospace`;
+          ctx.font = `${Math.max(10, Math.round(12.8 * item.persp))}px 'Courier New', monospace`;
           ctx.fillText(item.p.char, item.sx, item.sy);
         }
 
-        // Aşama 2: Kar tanelerinin yağıp "MUTLU YILLAR" yazısını oluşturması
+        // Karla oluşan MUTLU YILLAR (ağacın altında ayrı alanda)
         const textBaseTime = cycle - 11.2;
         if (textBaseTime > 0 && textParticles.length > 0) {
           for (let i = 0; i < textParticles.length; i++) {
@@ -491,15 +460,13 @@
             const localT = textBaseTime - pt.delay;
             if (localT <= 0) continue;
             const p = Math.min(1, localT / pt.dur);
-            // Ease-out yumuşak iniş
             const e = 1 - Math.pow(1 - p, 3);
             const px = pt.sx + (pt.tx - pt.sx) * e;
             const py = pt.sy + (pt.ty - pt.sy) * e;
-            const sparkle = p >= 1 ? (0.78 + 0.22 * Math.sin(elapsed * 3.5 + i)) : 0.9;
-
+            const sparkle = p >= 1 ? (0.78 + 0.22 * Math.sin(elapsed * 3.5 + i)) : 0.92;
             ctx.globalAlpha = Math.min(1, p * sparkle);
             ctx.fillStyle = pt.gold ? "#f5c84c" : "#f1f5f9";
-            ctx.fillRect(px, py, p >= 1 ? 2.6 : 2.0, p >= 1 ? 2.6 : 2.0);
+            ctx.fillRect(px, py, p >= 1 ? 2.8 : 2.1, p >= 1 ? 2.8 : 2.1);
           }
         }
 
@@ -512,93 +479,66 @@
       requestAnimationFrame(draw);
     })();
 
-    // ===== 2. MÜZİK KONTROLÜ (Rousseau / Spotify yönlendirmeli placeholder + yerel audio desteği) =====
+    // ===== 2. YOUTUBE IFRAME API (Start/Pause ile Rousseau - Carol of the Bells) =====
     (function () {
       const btn = document.getElementById("musicBtn");
-      let ctx = null, master = null, playing = false, timer = null;
+      let player = null;
+      let isReady = false;
+      let isPlaying = false;
+      let pendingPlay = false;
 
-      // Düşük oktavlı yumuşak piyano/pad tınısı (kendi MP3'ünü eklemek istersen <audio> ile değiştirilebilir)
-      const motif = [
-        [130.81, 1.4, 0.0],  [196.00, 1.1, 0.55], [261.63, 1.5, 1.1],
-        [155.56, 1.4, 2.3],  [207.65, 1.2, 2.85], [311.13, 1.6, 3.4],
-        [146.83, 1.4, 4.7],  [220.00, 1.2, 5.25], [293.66, 1.6, 5.8],
-        [130.81, 1.8, 7.1],  [196.00, 1.6, 7.75]
-      ];
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
 
-      async function initAudio() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!ctx) {
-          ctx = new AC();
-          master = ctx.createGain();
-          master.gain.value = 0.34;
-
-          const lp = ctx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.value = 920;
-
-          const delay = ctx.createDelay(1.5);
-          delay.delayTime.value = 0.42;
-          const fb = ctx.createGain();
-          fb.gain.value = 0.36;
-          const wet = ctx.createGain();
-          wet.gain.value = 0.42;
-
-          lp.connect(master);
-          lp.connect(delay);
-          delay.connect(fb);
-          fb.connect(delay);
-          delay.connect(wet);
-          wet.connect(master);
-          master.connect(ctx.destination);
-          window.__cinematicFilter = lp;
-        }
-        if (ctx.state === "suspended") {
-          try { await ctx.resume(); } catch (_) {}
-        }
-        return ctx;
-      }
-
-      function hit(freq, dur, at) {
-        if (!playing || !ctx || !window.__cinematicFilter) return;
-        const t0 = ctx.currentTime + at;
-        [1, 2.004].forEach((ratio, idx) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = idx === 0 ? "triangle" : "sine";
-          osc.frequency.setValueAtTime(freq * ratio, t0);
-          g.gain.setValueAtTime(0.0008, t0);
-          g.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.05, t0 + 0.08);
-          g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
-          osc.connect(g);
-          g.connect(window.__cinematicFilter);
-          osc.start(t0);
-          osc.stop(t0 + dur + 0.06);
+      window.onYouTubeIframeAPIReady = function () {
+        player = new YT.Player("yt-player", {
+          videoId: "Z3bNAvaQihA",
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            loop: 1,
+            playlist: "Z3bNAvaQihA",
+            playsinline: 1,
+            rel: 0
+          },
+          events: {
+            onReady: function () {
+              isReady = true;
+              if (pendingPlay) {
+                pendingPlay = false;
+                player.playVideo();
+              }
+            },
+            onStateChange: function (e) {
+              if (e.data === YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                btn.classList.add("playing");
+                btn.textContent = "❚❚ Duraklat";
+              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+                isPlaying = false;
+                btn.classList.remove("playing");
+                btn.textContent = "▶ Oynat";
+              }
+            }
+          }
         });
-      }
+      };
 
-      function runLoop() {
-        if (!playing) return;
-        motif.forEach(([f, d, at]) => hit(f, d, at));
-      }
-
-      async function toggle() {
-        playing = !playing;
-        btn.classList.toggle("playing", playing);
-        btn.textContent = playing ? "♪ Rousseau: AÇIK" : "♪ Rousseau: KAPALI";
-        clearInterval(timer);
-        if (playing) {
-          await initAudio();
-          runLoop();
-          timer = setInterval(runLoop, 9800);
+      btn?.addEventListener("click", function () {
+        if (!isReady || !player) {
+          pendingPlay = true;
+          btn.textContent = "⏳ Yükleniyor...";
+          return;
         }
-      }
-
-      btn?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggle();
+        if (isPlaying) {
+          player.pauseVideo();
+        } else {
+          player.playVideo();
+        }
       });
     })();
   </script>
 </body>
 </html>
+index.html görüntüleniyor.
