@@ -25,7 +25,7 @@
 
   <script src="/assets/bg-fx.js"></script>
   <script src="/yilbasi/cekilis.js?v=3"></script>
-  <script src="/yilbasi/tombala.js?v=3"></script>
+  <script src="/yilbasi/tombala.js?v=4"></script>
   <script>
     let activeRoute = "home";
     let activeCategory = "yilbasi";
@@ -152,6 +152,16 @@
       `
     };
 
+    function routeFromLocation() {
+      const requestedRoute = new URLSearchParams(location.search).get("route");
+      if (requestedRoute && Object.prototype.hasOwnProperty.call(views, requestedRoute)) {
+        return requestedRoute;
+      }
+
+      const path = location.pathname;
+      return path.includes("/tombala") ? "tombala" : path.includes("/taboo") ? "taboo" : path.includes("/codenames") ? "codenames" : path.includes("/yilbasi") ? "yilbasi" : "home";
+    }
+
     function applyCategoryFilter() {
       document.querySelectorAll(".menu-card[data-cat]").forEach((card) => {
         card.style.display = card.dataset.cat === activeCategory ? "" : "none";
@@ -168,23 +178,12 @@
         cleanupRoute = window.initTombala();
         return;
       }
-      root.innerHTML = `<section class="card"><p class="sub">Tombala modülü yükleniyor...</p></section>`;
-      const s = document.createElement("script");
-      s.src = `/yilbasi/tombala.js?v=${Date.now()}`;
-      s.onload = () => {
-        if (typeof window.initTombala === "function") {
-          cleanupRoute = window.initTombala();
-        }
-      };
-      s.onerror = () => {
-        root.innerHTML = `
-          <section class="card">
-            <h2 style="color:var(--red);">Tombala modülü yüklenemedi</h2>
-            <p class="sub"><code>/yilbasi/tombala.js</code> yanıt vermedi. <a href="/" data-nav="home">Ana sayfaya dön</a>.</p>
-          </section>
-        `;
-      };
-      document.body.appendChild(s);
+      root.innerHTML = `
+        <section class="card">
+          <h2 style="color:var(--red);">Tombala modülü yüklenemedi</h2>
+          <p class="sub"><code>/yilbasi/tombala.js</code> yüklenemedi veya <code>window.initTombala</code> tanımlanmadı. <a href="/" data-nav="home">Ana sayfaya dön</a>.</p>
+        </section>
+      `;
     }
 
     function renderView(route, push = true) {
@@ -214,14 +213,10 @@
     });
 
     window.addEventListener("popstate", (e) => {
-      const p = location.pathname;
-      const fallback = p.includes("/tombala") ? "tombala" : p.includes("/taboo") ? "taboo" : p.includes("/codenames") ? "codenames" : p.includes("/yilbasi") ? "yilbasi" : "home";
-      renderView(e.state?.route || fallback, false);
+      renderView(e.state?.route || routeFromLocation(), false);
     });
 
-    const p = location.pathname;
-    const initialRoute = p.includes("/tombala") ? "tombala" : p.includes("/taboo") ? "taboo" : p.includes("/codenames") ? "codenames" : p.includes("/yilbasi") ? "yilbasi" : "home";
-    renderView(initialRoute, false);
+    renderView(routeFromLocation(), false);
   </script>
 </body>
 </html>
