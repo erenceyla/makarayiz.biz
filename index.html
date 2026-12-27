@@ -87,7 +87,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      height: clamp(660px, 88vh, 920px);
+      height: clamp(730px, 95vh, 1020px);
       pointer-events: none;
     }
     .menu-wrap {
@@ -198,7 +198,7 @@
   <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
 
   <script>
-    // ===== 1. TAM EKRAN ASCII / MATRIX 3D ÇAM AĞACI + BEYAZ KARLA OLUŞAN "MUTLU YILLAR" =====
+    // ===== 1. TAM EKRAN ASCII / MATRIX 3D ÇAM AĞACI + SAF BEYAZ KARLA "M U T L U  Y I L L A R" =====
     (function () {
       const canvas = document.getElementById("treeCanvas");
       if (!canvas) return;
@@ -288,31 +288,33 @@
 
       function buildSnowText(w, treeCenterX, textTopY) {
         const off = document.createElement("canvas");
-        const fontSize = Math.max(24, Math.min(48, Math.floor(w * 0.038)));
-        off.width = Math.min(960, Math.floor(w * 0.92));
-        off.height = fontSize + 24;
+        // Önceki boyuta göre ~1.5 kat büyütülmüş yazı
+        const fontSize = Math.max(36, Math.min(72, Math.floor(w * 0.056)));
+        off.width = Math.min(1360, Math.floor(w * 0.96));
+        off.height = fontSize + 36;
         const octx = off.getContext("2d");
         octx.fillStyle = "#ffffff";
         octx.font = `900 ${fontSize}px "Courier New", monospace`;
         octx.textAlign = "center";
         octx.textBaseline = "middle";
-        octx.fillText("MUTLU YILLAR", off.width / 2, off.height / 2);
+        octx.fillText("M U T L U  Y I L L A R", off.width / 2, off.height / 2);
 
         const data = octx.getImageData(0, 0, off.width, off.height).data;
-        const step = fontSize >= 36 ? 4 : 3;
+        // Piksel karışmasını önlemek için daha geniş örnekleme adımı
+        const step = fontSize >= 56 ? 6 : 5;
         const list = [];
         const offsetX = treeCenterX - off.width / 2;
 
         for (let y = 0; y < off.height; y += step) {
           for (let x = 0; x < off.width; x += step) {
             const alpha = data[(y * off.width + x) * 4 + 3];
-            if (alpha > 150) {
+            if (alpha > 160) {
               const seed = y * 1000 + x;
               list.push({
                 tx: offsetX + x,
                 ty: textTopY + y,
-                sx: offsetX + x + (rnd(seed + 11) - 0.5) * 140,
-                sy: textTopY - 85 - rnd(seed + 23) * 240,
+                sx: offsetX + x + (rnd(seed + 11) - 0.5) * 160,
+                sy: textTopY - 95 - rnd(seed + 23) * 260,
                 delay: rnd(seed + 37) * 5.2,
                 dur: 1.4 + rnd(seed + 53) * 1.1
               });
@@ -324,7 +326,6 @@
 
       const startTime = performance.now();
       let angle = 0;
-      // Tamamlanmış ağacın ekranda kalma süresi iki katına çıkarıldı (~12s kurulum + ~44s tam kurulu hal = 56s)
       const CYCLE_LEN = 56.0;
 
       function getLayout(w, h) {
@@ -333,8 +334,8 @@
         const scale = Math.min(w * 0.34, heroH * 0.405);
         const cx = w * 0.5;
         const cy = heroTop + heroH * 0.51;
-        // MUTLU YILLAR yazısı 3 satır (~54px) daha aşağı indirildi
-        const textTopY = cy + scale * 1.14 + 116;
+        // Ağaç animasyonundan sonra 3 satır (~54px) daha boşluk
+        const textTopY = cy + scale * 1.14 + 170;
         return { cx, cy, scale, textTopY };
       }
 
@@ -443,7 +444,7 @@
           ctx.fillText(item.p.char, item.sx, item.sy);
         }
 
-        // Karla oluşan MUTLU YILLAR (sadece beyaz)
+        // Karla oluşan M U T L U  Y I L L A R (saf beyaz, net ayrık noktalar)
         const textBaseTime = cycle - 11.2;
         if (textBaseTime > 0 && textParticles.length > 0) {
           ctx.fillStyle = "#ffffff";
@@ -455,9 +456,9 @@
             const e = 1 - Math.pow(1 - p, 3);
             const px = pt.sx + (pt.tx - pt.sx) * e;
             const py = pt.sy + (pt.ty - pt.sy) * e;
-            const sparkle = p >= 1 ? (0.80 + 0.20 * Math.sin(elapsed * 3.5 + i)) : 0.92;
-            ctx.globalAlpha = Math.min(1, p * sparkle);
-            ctx.fillRect(px, py, p >= 1 ? 2.8 : 2.1, p >= 1 ? 2.8 : 2.1);
+            ctx.globalAlpha = p >= 1 ? 1.0 : Math.min(1, p * 0.95);
+            const size = p >= 1 ? 3.2 : 2.3;
+            ctx.fillRect(px, py, size, size);
           }
         }
 
@@ -470,13 +471,16 @@
       requestAnimationFrame(draw);
     })();
 
-    // ===== 2. YOUTUBE IFRAME API (Otomatik başlatma + ilk tıklamada açılma desteği) =====
+    // ===== 2. YOUTUBE IFRAME API (0:05 - 1:08 aralığında döngü) =====
     (function () {
       const btn = document.getElementById("musicBtn");
+      const START_SEC = 5;
+      const END_SEC = 68;
       let player = null;
       let isReady = false;
       let isPlaying = false;
       let userPaused = false;
+      let loopWatcher = null;
 
       const tag = document.createElement("script");
       tag.src = "https://www.youtube.com/iframe_api";
@@ -488,14 +492,27 @@
         btn.textContent = playing ? "❚❚ Duraklat" : "▶ Oynat";
       }
 
+      function startWatcher() {
+        clearInterval(loopWatcher);
+        loopWatcher = setInterval(function () {
+          if (!player || !isPlaying) return;
+          try {
+            const t = player.getCurrentTime();
+            if (t >= END_SEC || t < START_SEC - 0.5) {
+              player.seekTo(START_SEC, true);
+            }
+          } catch (_) {}
+        }, 350);
+      }
+
       window.onYouTubeIframeAPIReady = function () {
         player = new YT.Player("yt-player", {
           videoId: "Z3bNAvaQihA",
           playerVars: {
             autoplay: 1,
+            start: START_SEC,
+            end: END_SEC,
             controls: 0,
-            loop: 1,
-            playlist: "Z3bNAvaQihA",
             playsinline: 1,
             rel: 0
           },
@@ -503,6 +520,7 @@
             onReady: function () {
               isReady = true;
               try {
+                player.seekTo(START_SEC, true);
                 player.unMute();
                 player.playVideo();
               } catch (_) {}
@@ -510,7 +528,13 @@
             onStateChange: function (e) {
               if (e.data === YT.PlayerState.PLAYING) {
                 updateBtn(true);
-              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+                startWatcher();
+              } else if (e.data === YT.PlayerState.ENDED) {
+                try {
+                  player.seekTo(START_SEC, true);
+                  player.playVideo();
+                } catch (_) {}
+              } else if (e.data === YT.PlayerState.PAUSED) {
                 updateBtn(false);
               }
             }
@@ -518,10 +542,12 @@
         });
       };
 
-      // Tarayıcı sesli otomatik başlatmayı engellerse sayfadaki ilk kullanıcı etkileşiminde başlat
       function unlockOnFirstInteract(e) {
         if (e.target === btn || userPaused || !isReady || isPlaying) return;
         try {
+          if (player.getCurrentTime() < START_SEC) {
+            player.seekTo(START_SEC, true);
+          }
           player.unMute();
           player.playVideo();
         } catch (_) {}
@@ -540,6 +566,12 @@
           player.pauseVideo();
         } else {
           userPaused = false;
+          try {
+            const t = player.getCurrentTime();
+            if (t < START_SEC || t >= END_SEC) {
+              player.seekTo(START_SEC, true);
+            }
+          } catch (_) {}
           player.unMute();
           player.playVideo();
         }
