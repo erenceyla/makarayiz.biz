@@ -153,26 +153,16 @@
       padding: 10px 16px 26px;
       opacity: 0.78;
     }
-    #yt-player-wrap {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      left: -9999px;
-      top: -9999px;
-      overflow: hidden;
-      opacity: 0;
-      pointer-events: none;
-    }
   </style>
 </head>
 <body>
   <canvas id="treeCanvas"></canvas>
-  <div id="yt-player-wrap"><div id="yt-player"></div></div>
+  <audio id="bgmAudio" src="./rousseau.m4a" preload="auto" loop playsinline></audio>
 
   <header class="topbar">
     <div class="brand"><span class="dot"></span><span>makarayiz.biz</span></div>
     <div class="controls">
-      <button class="btn-top" id="musicBtn" type="button">❚❚ Duraklat</button>
+      <button class="btn-top" id="musicBtn" type="button">▶ Oynat</button>
       <a class="btn-top" href="https://open.spotify.com/intl-tr/track/30zhsDEg7ugvGBEwk6d274?si=5643c1ff9f054490&nd=1&dlsi=f86986e6f23142ad" target="_blank" rel="noopener noreferrer">Rousseau ↗</a>
     </div>
   </header>
@@ -198,7 +188,7 @@
   <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
 
   <script>
-    // ===== 1. TAM EKRAN ASCII / MATRIX 3D ÇAM AĞACI + SAF BEYAZ KARLA "M U T L U  Y I L L A R" =====
+    // 3D çam ağacı ve kar animasyonu
     (function () {
       const canvas = document.getElementById("treeCanvas");
       if (!canvas) return;
@@ -222,17 +212,13 @@
         const theta = i * 2.39996 + rnd(i + 7) * 0.4;
         const greenShade = t < 0.25 ? "#2b8a57" : (rnd(i + 13) > 0.35 ? "#38d996" : "#74e8b4");
         pts.push({
-          x: Math.cos(theta) * r,
-          y,
-          z: Math.sin(theta) * r,
-          hNorm: t,
-          stage: 0,
-          color: greenShade,
+          x: Math.cos(theta) * r, y, z: Math.sin(theta) * r,
+          hNorm: t, stage: 0, color: greenShade,
           char: ramp[Math.min(ramp.length - 1, 3 + Math.floor(rnd(i + 19) * 6))]
         });
       }
 
-      // Altın girland
+      // Altın girland şeridi
       for (let i = 0; i < 270; i++) {
         const t = i / 270;
         const y = 0.92 - t * 1.86;
@@ -251,7 +237,7 @@
         pts.push({ x: Math.cos(ang) * r, y, z: Math.sin(ang) * r, hNorm: t, stage: 2, color: bulbColors[i % bulbColors.length], char: "@" });
       }
 
-      // Hediye kutuları (tabanda)
+      // Hediye kutuları
       const boxes = [
         { cx: -0.48, cz: 0.28, w: 0.26, h: 0.22, col: "#ff4d5a" },
         { cx: 0.45,  cz: -0.18, w: 0.24, h: 0.20, col: "#f5c84c" },
@@ -273,10 +259,9 @@
         pts.push({ x: Math.cos(a) * rad, y: -1.19 + Math.sin(a) * rad, z: (rnd(i + 600) - 0.5) * 0.06, hNorm: 1, stage: 4, color: "#fde047", char: "✦" });
       }
 
-      // Tüm ekranda kar taneleri
+      // Kar taneleri
       const snow = Array.from({ length: 210 }, (_, i) => ({
-        x: rnd(i + 900),
-        y: rnd(i + 1200),
+        x: rnd(i + 900), y: rnd(i + 1200),
         v: 0.0009 + rnd(i + 1500) * 0.0018,
         drift: (rnd(i + 2100) - 0.5) * 0.0005,
         c: rnd(i + 1800) > 0.65 ? "*" : (rnd(i + 1850) > 0.5 ? "+" : ".")
@@ -286,9 +271,9 @@
       let drops = Array.from({ length: matrixCols }, (_, i) => (i * 19) % 45);
       let textParticles = [];
 
+      // Kar parçacıklarıyla oluşan kutlama yazısı
       function buildSnowText(w, treeCenterX, textTopY) {
         const off = document.createElement("canvas");
-        // Önceki boyuta göre ~1.5 kat büyütülmüş yazı
         const fontSize = Math.max(36, Math.min(72, Math.floor(w * 0.056)));
         off.width = Math.min(1360, Math.floor(w * 0.96));
         off.height = fontSize + 36;
@@ -300,7 +285,6 @@
         octx.fillText("M U T L U  Y I L L A R", off.width / 2, off.height / 2);
 
         const data = octx.getImageData(0, 0, off.width, off.height).data;
-        // Piksel karışmasını önlemek için daha geniş örnekleme adımı
         const step = fontSize >= 56 ? 6 : 5;
         const list = [];
         const offsetX = treeCenterX - off.width / 2;
@@ -311,8 +295,7 @@
             if (alpha > 160) {
               const seed = y * 1000 + x;
               list.push({
-                tx: offsetX + x,
-                ty: textTopY + y,
+                tx: offsetX + x, ty: textTopY + y,
                 sx: offsetX + x + (rnd(seed + 11) - 0.5) * 160,
                 sy: textTopY - 95 - rnd(seed + 23) * 260,
                 delay: rnd(seed + 37) * 5.2,
@@ -334,7 +317,6 @@
         const scale = Math.min(w * 0.34, heroH * 0.405);
         const cx = w * 0.5;
         const cy = heroTop + heroH * 0.51;
-        // Ağaç animasyonundan sonra 3 satır (~54px) daha boşluk
         const textTopY = cy + scale * 1.14 + 170;
         return { cx, cy, scale, textTopY };
       }
@@ -362,7 +344,7 @@
         const cycle = elapsed % CYCLE_LEN;
         angle += 0.013;
 
-        // Tüm ekranda Matrix yağmuru
+        // Matrix yağmuru
         ctx.font = "11px 'Courier New', monospace";
         ctx.fillStyle = "rgba(56, 217, 150, 0.085)";
         const colW = w / matrixCols;
@@ -372,7 +354,7 @@
           ctx.fillText(ch, c * colW + 4, yPos);
         }
 
-        // Tüm ekranda kar yağışı
+        // Kar yağışı
         ctx.fillStyle = "rgba(226, 232, 240, 0.68)";
         for (const s of snow) {
           s.y = (s.y + s.v) % 1;
@@ -407,7 +389,6 @@
           ctx.fillText("✦", px - 6, py);
         }
 
-        // İnşa aşamaları
         const treeProg = Math.max(0, Math.min(1, (cycle - 1.5) / 6.5));
         const garlandProg = Math.max(0, Math.min(1, (cycle - 5.0) / 4.5));
         const bulbProg = Math.max(0, Math.min(1, (cycle - 7.5) / 3.2));
@@ -444,7 +425,7 @@
           ctx.fillText(item.p.char, item.sx, item.sy);
         }
 
-        // Karla oluşan M U T L U  Y I L L A R (saf beyaz, net ayrık noktalar)
+        // Kutlama yazısı
         const textBaseTime = cycle - 11.2;
         if (textBaseTime > 0 && textParticles.length > 0) {
           ctx.fillStyle = "#ffffff";
@@ -471,109 +452,40 @@
       requestAnimationFrame(draw);
     })();
 
-    // ===== 2. YOUTUBE IFRAME API (0:05 - 1:08 aralığında döngü) =====
+    // Arka plan müziği oynatıcısı
     (function () {
+      const audio = document.getElementById("bgmAudio");
       const btn = document.getElementById("musicBtn");
-      const START_SEC = 5;
-      const END_SEC = 68;
-      let player = null;
-      let isReady = false;
-      let isPlaying = false;
+      if (!audio || !btn) return;
       let userPaused = false;
-      let loopWatcher = null;
 
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(tag);
-
-      function updateBtn(playing) {
-        isPlaying = playing;
+      function syncBtn() {
+        const playing = !audio.paused;
         btn.classList.toggle("playing", playing);
         btn.textContent = playing ? "❚❚ Duraklat" : "▶ Oynat";
       }
 
-      function startWatcher() {
-        clearInterval(loopWatcher);
-        loopWatcher = setInterval(function () {
-          if (!player || !isPlaying) return;
-          try {
-            const t = player.getCurrentTime();
-            if (t >= END_SEC || t < START_SEC - 0.5) {
-              player.seekTo(START_SEC, true);
-            }
-          } catch (_) {}
-        }, 350);
-      }
+      audio.addEventListener("play", syncBtn);
+      audio.addEventListener("pause", syncBtn);
+      audio.addEventListener("ended", syncBtn);
 
-      window.onYouTubeIframeAPIReady = function () {
-        player = new YT.Player("yt-player", {
-          videoId: "Z3bNAvaQihA",
-          playerVars: {
-            autoplay: 1,
-            start: START_SEC,
-            end: END_SEC,
-            controls: 0,
-            playsinline: 1,
-            rel: 0
-          },
-          events: {
-            onReady: function () {
-              isReady = true;
-              try {
-                player.seekTo(START_SEC, true);
-                player.unMute();
-                player.playVideo();
-              } catch (_) {}
-            },
-            onStateChange: function (e) {
-              if (e.data === YT.PlayerState.PLAYING) {
-                updateBtn(true);
-                startWatcher();
-              } else if (e.data === YT.PlayerState.ENDED) {
-                try {
-                  player.seekTo(START_SEC, true);
-                  player.playVideo();
-                } catch (_) {}
-              } else if (e.data === YT.PlayerState.PAUSED) {
-                updateBtn(false);
-              }
-            }
-          }
-        });
-      };
+      audio.play().catch(() => {
+        const unlock = (e) => {
+          if (e.target === btn || userPaused) return;
+          audio.play().catch(() => {});
+        };
+        document.addEventListener("pointerdown", unlock, { once: true, passive: true });
+        document.addEventListener("keydown", unlock, { once: true, passive: true });
+      });
 
-      function unlockOnFirstInteract(e) {
-        if (e.target === btn || userPaused || !isReady || isPlaying) return;
-        try {
-          if (player.getCurrentTime() < START_SEC) {
-            player.seekTo(START_SEC, true);
-          }
-          player.unMute();
-          player.playVideo();
-        } catch (_) {}
-      }
-      document.addEventListener("pointerdown", unlockOnFirstInteract, { passive: true });
-      document.addEventListener("keydown", unlockOnFirstInteract, { passive: true });
-
-      btn?.addEventListener("click", function (e) {
+      btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!isReady || !player) {
-          btn.textContent = "⏳ Yükleniyor...";
-          return;
-        }
-        if (isPlaying) {
-          userPaused = true;
-          player.pauseVideo();
-        } else {
+        if (audio.paused) {
           userPaused = false;
-          try {
-            const t = player.getCurrentTime();
-            if (t < START_SEC || t >= END_SEC) {
-              player.seekTo(START_SEC, true);
-            }
-          } catch (_) {}
-          player.unMute();
-          player.playVideo();
+          audio.play().catch(() => {});
+        } else {
+          userPaused = true;
+          audio.pause();
         }
       });
     })();
