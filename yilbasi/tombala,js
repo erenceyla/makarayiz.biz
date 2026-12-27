@@ -43,12 +43,11 @@
     if (!root) return () => {};
 
     let lobby = loadLobby();
-    let me = null; // { name, isMod }
+    let me = null;
     let myCard = generateCard();
     let marked = new Set();
 
     function render() {
-      // 1) Henüz lobiye girilmediyse: Oluştur / Katıl ekranı
       if (!lobby || !me) {
         root.innerHTML = `
           <section class="card">
@@ -88,14 +87,7 @@
           const modName = document.getElementById("cModName").value.trim();
           if (!name || !pass || !modName) return;
 
-          lobby = {
-            name,
-            pass,
-            mod: modName,
-            players: [modName],
-            started: false,
-            drawn: []
-          };
+          lobby = { name, pass, mod: modName, players: [modName], started: false, drawn: [] };
           me = { name: modName, isMod: true };
           myCard = generateCard();
           marked = new Set();
@@ -119,7 +111,6 @@
             errEl.textContent = "Lobi şifresi hatalı.";
             return;
           }
-
           if (!saved.players.includes(playerName)) {
             saved.players.push(playerName);
             saveLobby(saved);
@@ -133,7 +124,6 @@
         return;
       }
 
-      // 2) Lobi içi (Bekleme veya Oyun)
       const lastBall = lobby.drawn.length ? lobby.drawn[lobby.drawn.length - 1] : null;
       const cardRows = myCard.map((row) => `
         <div style="display:grid; grid-template-columns:repeat(9, 1fr); gap:4px; margin-bottom:4px;">
@@ -143,11 +133,7 @@
             }
             const isMarked = marked.has(num);
             const isDrawn = lobby.drawn.includes(num);
-            const bg = isMarked
-              ? "var(--green)"
-              : isDrawn
-              ? "rgba(245, 200, 76, 0.25)"
-              : "rgba(4, 7, 14, 0.85)";
+            const bg = isMarked ? "var(--green)" : isDrawn ? "rgba(245, 200, 76, 0.25)" : "rgba(4, 7, 14, 0.85)";
             const color = isMarked ? "#041811" : "var(--text)";
             return `<button type="button" data-num="${num}" style="height:40px; border-radius:6px; border:1px solid var(--line); background:${bg}; color:${color}; font-family:inherit; font-weight:700; cursor:pointer;">${num}</button>`;
           }).join("")}
@@ -166,7 +152,6 @@
               ${me.isMod ? `<button class="btn btn-ghost" id="closeLobbyBtn" type="button" style="color:var(--red);">Lobiyi Kapat</button>` : ""}
             </div>
           </div>
-
           <div class="chips" style="margin-top:12px;">
             ${lobby.players.map((p) => `<span class="chip">${p === lobby.mod ? "👑 " : ""}${p}</span>`).join("")}
           </div>
@@ -201,10 +186,7 @@
         `}
       `;
 
-      document.getElementById("leaveBtn").onclick = () => {
-        me = null;
-        render();
-      };
+      document.getElementById("leaveBtn").onclick = () => { me = null; render(); };
 
       const closeBtn = document.getElementById("closeLobbyBtn");
       if (closeBtn) {
