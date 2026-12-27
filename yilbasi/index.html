@@ -171,4 +171,864 @@
       color: var(--muted);
       border-color: rgba(143, 161, 184, 0.25);
     }
-    .menu- 
+    .menu-card h2 { font-size: 17px; color: var(--gold); margin-bottom: 6px; }
+    .menu-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 14px 48px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .back, .btn {
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .back {
+      color: var(--green);
+      background: rgba(56, 217, 150, 0.15);
+      border: 1px solid rgba(56, 217, 150, 0.35);
+    }
+    .btn-ghost { background: rgba(35, 50, 74, 0.85); color: var(--text); border: 1px solid var(--line); }
+    .btn-green { background: var(--green); color: #041811; }
+    .btn-gold { background: var(--gold); color: #1b1403; }
+    .btn-red { background: var(--red); color: #fff; width: 100%; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .stage {
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(4, 7, 14, 0.72);
+      border: 1px solid rgba(245, 200, 76, 0.25);
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .sleigh-title {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: clamp(19px, 4.8vw, 29px);
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(245, 200, 76, 0.35);
+      animation: slideLeftToRight 8s linear infinite;
+    }
+    @keyframes slideLeftToRight {
+      0% { transform: translateX(-105%); }
+      100% { transform: translateX(135%); }
+    }
+    .sub, .meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], select {
+      background: rgba(4, 7, 14, 0.85);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input[type="text"] { flex: 1; min-width: 170px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      background: rgba(4, 7, 14, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .chip button { background: none; border: 0; color: var(--muted); cursor: pointer; }
+    .box {
+      margin-top: 12px;
+      padding: 22px 14px;
+      text-align: center;
+      border-radius: 14px;
+      background: rgba(4, 7, 14, 0.85);
+      border: 2px dashed var(--gold);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .box.rolling {
+      border-color: var(--green);
+      animation: pulseBox 0.35s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBox {
+      from { transform: scale(0.99); }
+      to { transform: scale(1.015); }
+    }
+    .curtain {
+      font-size: 34px;
+      margin: 6px 0;
+      animation: floatGift 2s ease-in-out infinite;
+    }
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .winner {
+      font-size: clamp(24px, 6vw, 36px);
+      color: var(--gold);
+      margin: 8px 0;
+      min-height: 44px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+    .stealth-troll {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      opacity: 0.26;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: opacity 0.2s ease;
+    }
+    .stealth-troll.armed {
+      opacity: 0.85;
+      color: var(--red);
+      background: rgba(255, 77, 90, 0.12);
+    }
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 10px 16px 26px;
+      opacity: 0.78;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="treeCanvas"></canvas>
+  <div class="confetti" id="confetti"></div>
+  <audio id="bgmAudio" src="./rousseau.m4a" preload="auto" loop playsinline></audio>
+
+  <header class="topbar">
+    <a class="brand" href="./" data-nav="home"><span class="dot"></span><span>makarayiz.biz</span></a>
+    <div class="controls">
+      <button class="btn-top" id="musicBtn" type="button">▶ Oynat</button>
+      <a class="btn-top" href="https://open.spotify.com/intl-tr/track/30zhsDEg7ugvGBEwk6d274?si=5643c1ff9f054490&nd=1&dlsi=f86986e6f23142ad" target="_blank" rel="noopener noreferrer">Rousseau ↗</a>
+    </div>
+  </header>
+
+  <main id="appView"></main>
+
+  <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
+
+  <script>
+    // Aktif görünüm durumu (home: ağaç + kar, yilbasi: sadece kar)
+    let activeRoute = "home";
+
+    // Sabit arka plan: kar yağışı ve ana sayfa 3D çam ağacı
+    (function () {
+      const canvas = document.getElementById("treeCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const ramp = " .:-=+*#%@";
+      const rnd = (s) => {
+        const x = Math.sin(s * 9999.13) * 43758.5453;
+        return x - Math.floor(x);
+      };
+
+      const pts = [];
+
+      // Ağaç gövdesi ve dallar
+      for (let i = 0; i < 1950; i++) {
+        const t = i / 1950;
+        const y = 0.96 - t * 2.02;
+        const tier = Math.sin(t * Math.PI * 9) * 0.08 + 1;
+        const maxR = (1 - t) * 0.96 * tier + 0.03;
+        const r = maxR * Math.pow(rnd(i + 1), 0.54);
+        const theta = i * 2.39996 + rnd(i + 7) * 0.4;
+        const greenShade = t < 0.25 ? "#2b8a57" : (rnd(i + 13) > 0.35 ? "#38d996" : "#74e8b4");
+        pts.push({
+          x: Math.cos(theta) * r, y, z: Math.sin(theta) * r,
+          hNorm: t, stage: 0, color: greenShade,
+          char: ramp[Math.min(ramp.length - 1, 3 + Math.floor(rnd(i + 19) * 6))]
+        });
+      }
+
+      // Altın girland şeridi
+      for (let i = 0; i < 270; i++) {
+        const t = i / 270;
+        const y = 0.92 - t * 1.86;
+        const r = (1 - t) * 0.95 + 0.04;
+        const ang = t * Math.PI * 11;
+        pts.push({ x: Math.cos(ang) * r, y, z: Math.sin(ang) * r, hNorm: t, stage: 1, color: "#f5c84c", char: "*" });
+      }
+
+      // Renkli cam süsler
+      const bulbColors = ["#ff4d5a", "#60a5fa", "#f5c84c", "#f472b6", "#e2e8f0"];
+      for (let i = 0; i < 135; i++) {
+        const t = 0.08 + rnd(i + 41) * 0.82;
+        const y = 0.94 - t * 1.92;
+        const r = (1 - t) * 0.92 + 0.03;
+        const ang = rnd(i + 83) * Math.PI * 2;
+        pts.push({ x: Math.cos(ang) * r, y, z: Math.sin(ang) * r, hNorm: t, stage: 2, color: bulbColors[i % bulbColors.length], char: "@" });
+      }
+
+      // Hediye kutuları
+      const boxes = [
+        { cx: -0.48, cz: 0.28, w: 0.26, h: 0.22, col: "#ff4d5a" },
+        { cx: 0.45,  cz: -0.18, w: 0.24, h: 0.20, col: "#f5c84c" },
+        { cx: 0.02,  cz: 0.48, w: 0.20, h: 0.17, col: "#60a5fa" }
+      ];
+      boxes.forEach((b, bi) => {
+        for (let k = 0; k < 70; k++) {
+          const u = (rnd(bi * 100 + k) - 0.5) * b.w;
+          const v = (rnd(bi * 200 + k) - 0.5) * b.w;
+          const dy = rnd(bi * 300 + k) * b.h;
+          pts.push({ x: b.cx + u, y: 1.04 - dy, z: b.cz + v, hNorm: dy / b.h, stage: 3, color: b.col, char: "#" });
+        }
+      });
+
+      // Tepe yıldızı
+      for (let i = 0; i < 76; i++) {
+        const a = (i / 76) * Math.PI * 2;
+        const rad = (i % 2 === 0 ? 0.22 : 0.085) * (0.45 + 0.55 * rnd(i + 500));
+        pts.push({ x: Math.cos(a) * rad, y: -1.19 + Math.sin(a) * rad, z: (rnd(i + 600) - 0.5) * 0.06, hNorm: 1, stage: 4, color: "#fde047", char: "✦" });
+      }
+
+      // Kar taneleri
+      const snow = Array.from({ length: 210 }, (_, i) => ({
+        x: rnd(i + 900), y: rnd(i + 1200),
+        v: 0.0009 + rnd(i + 1500) * 0.0018,
+        drift: (rnd(i + 2100) - 0.5) * 0.0005,
+        c: rnd(i + 1800) > 0.65 ? "*" : (rnd(i + 1850) > 0.5 ? "+" : ".")
+      }));
+
+      let matrixCols = 64;
+      let drops = Array.from({ length: matrixCols }, (_, i) => (i * 19) % 45);
+      let textParticles = [];
+
+      // Kar parçacıklarıyla oluşan kutlama yazısı
+      function buildSnowText(w, treeCenterX, textTopY) {
+        const off = document.createElement("canvas");
+        const fontSize = Math.max(36, Math.min(72, Math.floor(w * 0.056)));
+        off.width = Math.min(1360, Math.floor(w * 0.96));
+        off.height = fontSize + 36;
+        const octx = off.getContext("2d");
+        octx.fillStyle = "#ffffff";
+        octx.font = `900 ${fontSize}px "Courier New", monospace`;
+        octx.textAlign = "center";
+        octx.textBaseline = "middle";
+        octx.fillText("M U T L U  Y I L L A R", off.width / 2, off.height / 2);
+
+        const data = octx.getImageData(0, 0, off.width, off.height).data;
+        const step = fontSize >= 56 ? 6 : 5;
+        const list = [];
+        const offsetX = treeCenterX - off.width / 2;
+
+        for (let y = 0; y < off.height; y += step) {
+          for (let x = 0; x < off.width; x += step) {
+            const alpha = data[(y * off.width + x) * 4 + 3];
+            if (alpha > 160) {
+              const seed = y * 1000 + x;
+              list.push({
+                tx: offsetX + x, ty: textTopY + y,
+                sx: offsetX + x + (rnd(seed + 11) - 0.5) * 160,
+                sy: textTopY - 95 - rnd(seed + 23) * 260,
+                delay: rnd(seed + 37) * 5.2,
+                dur: 1.4 + rnd(seed + 53) * 1.1
+              });
+            }
+          }
+        }
+        textParticles = list;
+      }
+
+      const startTime = performance.now();
+      let angle = 0;
+      const CYCLE_LEN = 56.0;
+
+      function getLayout(w, h) {
+        const heroTop = 54;
+        const heroH = Math.max(460, Math.min(h * 0.70, 720));
+        const scale = Math.min(w * 0.34, heroH * 0.405);
+        const cx = w * 0.5;
+        const cy = heroTop + heroH * 0.51;
+        const textTopY = cy + scale * 1.14 + 170;
+        return { cx, cy, scale, textTopY };
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        matrixCols = Math.max(28, Math.floor(w / 24));
+        drops = Array.from({ length: matrixCols }, (_, i) => (i * 19) % 45);
+        const { cx, textTopY } = getLayout(w, h);
+        buildSnowText(w, cx, textTopY);
+      }
+
+      function draw(now) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const elapsed = (now - startTime) / 1000;
+        const cycle = elapsed % CYCLE_LEN;
+        angle += 0.013;
+
+        // Kar yağışı (tüm sayfalarda sabit)
+        ctx.font = "11px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(226, 232, 240, 0.68)";
+        for (const s of snow) {
+          s.y = (s.y + s.v) % 1;
+          s.x = (s.x + s.drift + 1) % 1;
+          ctx.fillText(s.c, s.x * w, s.y * h);
+        }
+
+        if (activeRoute !== "home") {
+          requestAnimationFrame(draw);
+          return;
+        }
+
+        // Matrix yağmuru
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "rgba(56, 217, 150, 0.085)";
+        const colW = w / matrixCols;
+        for (let c = 0; c < matrixCols; c++) {
+          const ch = ramp[(Math.floor(elapsed * 10 + c * 7)) % ramp.length];
+          const yPos = (drops[c] * 18 + elapsed * 52) % h;
+          ctx.fillText(ch, c * colW + 4, yPos);
+        }
+
+        const { cx, cy, scale } = getLayout(w, h);
+
+        // Kuyruklu yıldız
+        const cometProg = Math.min(1, cycle / 1.8);
+        if (cycle < 2.1) {
+          const startX = cx - Math.min(w * 0.25, 260);
+          const startY = 18;
+          const endX = cx;
+          const endY = cy + scale * 0.96;
+          const px = startX + (endX - startX) * cometProg;
+          const py = startY + (endY - startY) * (cometProg * cometProg);
+
+          const grad = ctx.createLinearGradient(px - 70, py - 55, px, py);
+          grad.addColorStop(0, "rgba(253,224,71,0)");
+          grad.addColorStop(1, "rgba(253,224,71,0.98)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px - 70, py - 55);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          ctx.fillStyle = "#fffbeb";
+          ctx.font = "700 18px 'Courier New', monospace";
+          ctx.fillText("✦", px - 6, py);
+        }
+
+        const treeProg = Math.max(0, Math.min(1, (cycle - 1.5) / 6.5));
+        const garlandProg = Math.max(0, Math.min(1, (cycle - 5.0) / 4.5));
+        const bulbProg = Math.max(0, Math.min(1, (cycle - 7.5) / 3.2));
+        const boxProg = Math.max(0, Math.min(1, (cycle - 8.8) / 2.2));
+        const starProg = Math.max(0, Math.min(1, (cycle - 10.6) / 1.5));
+
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        const projected = pts
+          .filter((p) => {
+            if (p.stage === 0) return p.hNorm <= treeProg;
+            if (p.stage === 1) return p.hNorm <= garlandProg;
+            if (p.stage === 2) return bulbProg > 0 && p.hNorm <= bulbProg;
+            if (p.stage === 3) return boxProg > 0 && p.hNorm <= boxProg;
+            return starProg > 0;
+          })
+          .map((p) => {
+            const rx = p.x * cosA - p.z * sinA;
+            const rz = p.x * sinA + p.z * cosA;
+            const persp = 2.65 / (2.65 + rz);
+            return { sx: cx + rx * scale * persp, sy: cy + p.y * scale * persp, rz, persp, p };
+          })
+          .sort((a, b) => b.rz - a.rz);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < projected.length; i++) {
+          const item = projected[i];
+          const flicker = item.p.stage >= 1 ? (0.66 + 0.34 * Math.sin(elapsed * 4.5 + i)) : 0.92;
+          ctx.globalAlpha = Math.max(0.24, Math.min(1, flicker * item.persp));
+          ctx.fillStyle = item.p.color;
+          ctx.font = `${Math.max(10, Math.round(12.8 * item.persp))}px 'Courier New', monospace`;
+          ctx.fillText(item.p.char, item.sx, item.sy);
+        }
+
+        // Kutlama yazısı
+        const textBaseTime = cycle - 11.2;
+        if (textBaseTime > 0 && textParticles.length > 0) {
+          ctx.fillStyle = "#ffffff";
+          for (let i = 0; i < textParticles.length; i++) {
+            const pt = textParticles[i];
+            const localT = textBaseTime - pt.delay;
+            if (localT <= 0) continue;
+            const p = Math.min(1, localT / pt.dur);
+            const e = 1 - Math.pow(1 - p, 3);
+            const px = pt.sx + (pt.tx - pt.sx) * e;
+            const py = pt.sy + (pt.ty - pt.sy) * e;
+            ctx.globalAlpha = p >= 1 ? 1.0 : Math.min(1, p * 0.95);
+            const size = p >= 1 ? 3.2 : 2.3;
+            ctx.fillRect(px, py, size, size);
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(draw);
+    })();
+
+    // Arka plan müziği oynatıcısı
+    (function () {
+      const audio = document.getElementById("bgmAudio");
+      const btn = document.getElementById("musicBtn");
+      if (!audio || !btn) return;
+      let userPaused = false;
+
+      function syncBtn() {
+        const playing = !audio.paused;
+        btn.classList.toggle("playing", playing);
+        btn.textContent = playing ? "❚❚ Duraklat" : "▶ Oynat";
+      }
+
+      audio.addEventListener("play", syncBtn);
+      audio.addEventListener("pause", syncBtn);
+      audio.addEventListener("ended", syncBtn);
+
+      audio.play().catch(() => {
+        const unlock = (e) => {
+          if (e.target === btn || userPaused) return;
+          audio.play().catch(() => {});
+        };
+        document.addEventListener("pointerdown", unlock, { once: true, passive: true });
+        document.addEventListener("keydown", unlock, { once: true, passive: true });
+      });
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (audio.paused) {
+          userPaused = false;
+          audio.play().catch(() => {});
+        } else {
+          userPaused = true;
+          audio.pause();
+        }
+      });
+    })();
+
+    // Sayfa içi görünümler
+    const views = {
+      home: () => `
+        <div class="hero-spacer"></div>
+        <section class="menu-wrap">
+          <div class="menu-label">UYGULAMALAR</div>
+          <div class="menu-grid">
+            <a class="menu-card" href="./yilbasi/" data-nav="yilbasi">
+              <span class="tag">Hazır</span>
+              <h2>🎄 Yılbaşı Çekilişi v2.0</h2>
+              <p>Gizli perde çekiliş, 8-bit sesler, yılbaşı animasyonları ve gizli Troll Mod.</p>
+            </a>
+            <div class="menu-card" style="opacity:0.75; cursor:default;">
+              <span class="tag tag-soon">Yakında</span>
+              <h2>🎮 Mini Oyun #1</h2>
+              <p>Online Tombala ve yeni oyunlar eklendiğinde bu menüde aktifleşecek.</p>
+            </div>
+          </div>
+        </section>
+      `,
+      yilbasi: () => `
+        <div class="wrap">
+          <div class="top">
+            <a class="back" href="./" data-nav="home">← Ana Sayfa</a>
+            <div class="row">
+              <button class="btn btn-ghost" id="jingleBtn" type="button">♪ Jingle Çal</button>
+              <button class="btn btn-ghost" id="sndBtn" type="button">Ses: AÇIK</button>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="stage">
+              <h1 class="sleigh-title">🛷🎅 YILBAŞI ÇEKİLİŞİ v2.0</h1>
+            </div>
+            <p class="sub">Önce adını seç, sonra gizli kura çek; sıradaki kişiye geçince perde iner.</p>
+          </section>
+
+          <section class="card">
+            <form class="row" id="form">
+              <input id="inp" type="text" placeholder="İsim ekle (örn: Eren)" maxlength="24" required />
+              <button class="btn btn-green" type="submit">Ekle</button>
+              <button class="btn btn-ghost" id="resetAllBtn" type="button">Tümünü Sıfırla</button>
+            </form>
+            <div class="chips" id="chips"></div>
+          </section>
+
+          <section class="card">
+            <div class="row" style="margin-bottom: 10px;">
+              <select id="pickerSelect" style="flex: 1; min-width: 190px;"></select>
+              <button class="btn btn-red" id="drawBtn" type="button" style="flex: 1;">GİZLİ KURA ÇEK</button>
+            </div>
+
+            <div class="box" id="resultBox">
+              <div class="meta" id="status">Adım 1: Açılır listeden kendini seç.</div>
+              <div class="curtain" id="curtain">🎁🔒🎁</div>
+              <div class="winner" id="winner" style="display:none;">---</div>
+              <div class="meta" id="detail"></div>
+              <div class="actions">
+                <button class="btn btn-gold" id="revealBtn" type="button" style="display:none;">Sonucu Göster</button>
+                <button class="btn btn-ghost" id="nextBtn" type="button" style="display:none;">Sıradaki Kişiye Geç (Gizle)</button>
+              </div>
+            </div>
+
+            <div class="foot">
+              <span>makarayiz.biz • v2.0</span>
+              <button class="stealth-troll armed" id="stealthTrollBtn" type="button" title="Gizli mod">troll: on</button>
+            </div>
+          </section>
+        </div>
+      `
+    };
+
+    // Yılbaşı çekilişi mantığı
+    function initRaffle() {
+      const initialNames = ["Eren", "Anıl", "Azize", "Erim", "Simay", "Fırat", "Şevval"];
+      const trollJokes = [
+        "Algoritma bozulmadı, evren yine Eren dedi.",
+        "Yılbaşı hediyesi yerine 1 çuval kömür ve bulaşık nöbeti Eren'e yazıldı.",
+        "Bu çekilişte tek sabit değişken var: Eren.",
+        "Kura makinesi ısındı, sonuç değişmedi: Eren.",
+        "DNS yenilendi, TLS aktiflendi, ama kader hâlâ Eren."
+      ];
+
+      let names = [...initialNames];
+      let remainingTargets = [];
+      let currentDraw = null;
+      let trollOn = true;
+      let trollCounter = 0;
+      let soundOn = true;
+      let audioCtx = null;
+
+      const chipsEl = document.getElementById("chips");
+      const pickerSelect = document.getElementById("pickerSelect");
+      const stealthTrollBtn = document.getElementById("stealthTrollBtn");
+      const resultBox = document.getElementById("resultBox");
+      const statusEl = document.getElementById("status");
+      const curtainEl = document.getElementById("curtain");
+      const winnerEl = document.getElementById("winner");
+      const detailEl = document.getElementById("detail");
+      const revealBtn = document.getElementById("revealBtn");
+      const nextBtn = document.getElementById("nextBtn");
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function tone(freq, dur, type = "triangle", delay = 0, vol = 0.08) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playJingleBells() {
+        const notes = [
+          [659.25, 0.16, 0.00], [659.25, 0.16, 0.20], [659.25, 0.30, 0.40],
+          [659.25, 0.16, 0.78], [659.25, 0.16, 0.98], [659.25, 0.30, 1.18],
+          [659.25, 0.16, 1.56], [783.99, 0.16, 1.76], [523.25, 0.18, 1.96],
+          [587.33, 0.16, 2.16], [659.25, 0.42, 2.38]
+        ];
+        notes.forEach(([f, d, t]) => tone(f, d, "triangle", t, 0.09));
+      }
+
+      function playSleighBell() {
+        [1318, 1568, 2093].forEach((f, i) => tone(f, 0.12, "sine", i * 0.05, 0.05));
+      }
+
+      function playRevealFanfare(isTroll) {
+        if (isTroll) {
+          [330, 293.66, 246.94, 196].forEach((f, i) => tone(f, 0.18, "sawtooth", i * 0.1, 0.06));
+        } else {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, "triangle", i * 0.09, 0.09));
+        }
+      }
+
+      function launchConfetti() {
+        const layer = document.getElementById("confetti");
+        layer.innerHTML = "";
+        const colors = ["#f5c84c", "#38d996", "#ff4d5a", "#60a5fa", "#f472b6"];
+        for (let i = 0; i < 36; i++) {
+          const p = document.createElement("div");
+          p.className = "piece";
+          p.style.left = Math.random() * 100 + "%";
+          p.style.background = colors[i % colors.length];
+          p.style.animationDuration = (1.3 + Math.random() * 1.1) + "s";
+          p.style.animationDelay = (Math.random() * 0.25) + "s";
+          layer.appendChild(p);
+        }
+      }
+
+      function hideResultPanel(msg = "Adım 1: Açılır listeden kendini seç.", clearPicker = true) {
+        currentDraw = null;
+        if (clearPicker) pickerSelect.value = "";
+        resultBox.classList.remove("rolling");
+        curtainEl.style.display = "block";
+        curtainEl.textContent = "🎁🔒🎁";
+        winnerEl.style.display = "none";
+        winnerEl.textContent = "---";
+        revealBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        statusEl.textContent = msg;
+        detailEl.textContent = "";
+      }
+
+      function renderLists() {
+        chipsEl.innerHTML = "";
+        pickerSelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "— Önce kendini seç —";
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        pickerSelect.appendChild(placeholder);
+
+        names.forEach((n, idx) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.innerHTML = `${n} <button type="button" aria-label="Sil">✕</button>`;
+          chip.querySelector("button").onclick = () => {
+            names.splice(idx, 1);
+            remainingTargets = [...names];
+            hideResultPanel("Liste değişti — yeniden kendini seç.");
+            renderLists();
+          };
+          chipsEl.appendChild(chip);
+
+          const opt = document.createElement("option");
+          opt.value = n;
+          opt.textContent = n;
+          pickerSelect.appendChild(opt);
+        });
+      }
+
+      pickerSelect.onchange = () => {
+        if (!pickerSelect.value) return;
+        hideResultPanel(`Seçilen: ${pickerSelect.value} — şimdi 'Gizli Kura Çek'e bas.`, false);
+        playSleighBell();
+      };
+
+      document.getElementById("form").onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("inp");
+        const val = inp.value.trim();
+        if (!val) return;
+        names.push(val);
+        remainingTargets = [...names];
+        inp.value = "";
+        playSleighBell();
+        hideResultPanel("Yeni kişi eklendi — önce kendini seç.");
+        renderLists();
+      };
+
+      stealthTrollBtn.onclick = () => {
+        trollOn = !trollOn;
+        remainingTargets = [...names];
+        stealthTrollBtn.classList.toggle("armed", trollOn);
+        stealthTrollBtn.textContent = trollOn ? "troll: on" : "troll: off";
+        playSleighBell();
+        if (!trollOn) {
+          hideResultPanel("Çekiliş sıfırlandı — önce kendini seç.");
+        }
+      };
+
+      document.getElementById("resetAllBtn").onclick = () => {
+        names = [...initialNames];
+        remainingTargets = [];
+        trollCounter = 0;
+        playSleighBell();
+        hideResultPanel("Tüm çekiliş sıfırlandı — önce kendini seç.");
+        renderLists();
+      };
+
+      document.getElementById("jingleBtn").onclick = () => {
+        soundOn = true;
+        document.getElementById("sndBtn").textContent = "Ses: AÇIK";
+        playJingleBells();
+      };
+
+      document.getElementById("sndBtn").onclick = function () {
+        soundOn = !soundOn;
+        this.textContent = `Ses: ${soundOn ? "AÇIK" : "KAPALI"}`;
+        if (soundOn) playSleighBell();
+      };
+
+      document.getElementById("drawBtn").onclick = () => {
+        const giver = pickerSelect.value;
+        if (!giver) {
+          statusEl.textContent = "Önce açılır listeden kendi adını seç!";
+          playSleighBell();
+          return;
+        }
+        if (names.length < 2) {
+          statusEl.textContent = "En az 2 kişi gerekli.";
+          return;
+        }
+
+        winnerEl.style.display = "none";
+        revealBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        curtainEl.style.display = "block";
+        resultBox.classList.add("rolling");
+        statusEl.textContent = `${giver} için gizli kura hazırlanıyor...`;
+        detailEl.textContent = "";
+        playSleighBell();
+
+        let chosen;
+        let joke = "";
+
+        if (trollOn) {
+          chosen = "Eren";
+          joke = trollJokes[trollCounter % trollJokes.length];
+          trollCounter++;
+        } else {
+          let pool = remainingTargets.filter((x) => x !== giver);
+          if (pool.length === 0) {
+            remainingTargets = [...names];
+            pool = remainingTargets.filter((x) => x !== giver);
+          }
+          chosen = pool[Math.floor(Math.random() * pool.length)];
+          remainingTargets = remainingTargets.filter((x) => x !== chosen);
+          joke = "İşin bitince 'Sıradaki Kişiye Geç' ile ekranı kapat.";
+        }
+
+        currentDraw = { giver, chosen, isTroll: trollOn, joke };
+
+        const icons = ["🎅✨", "🎄🔔", "🦌❄️", "🎁🌟"];
+        let ticks = 0;
+        const spin = setInterval(() => {
+          curtainEl.textContent = icons[ticks % icons.length];
+          ticks++;
+          if (ticks >= 10) {
+            clearInterval(spin);
+            resultBox.classList.remove("rolling");
+            curtainEl.textContent = "✉️🤫✉️";
+            statusEl.textContent = `${giver} için kura hazır (GİZLİ)`;
+            detailEl.textContent = "Başkası bakmasın; hazır olunca sonucu aç.";
+            revealBtn.style.display = "inline-block";
+            nextBtn.style.display = "inline-block";
+          }
+        }, 95);
+      };
+
+      revealBtn.onclick = () => {
+        if (!currentDraw) return;
+        curtainEl.style.display = "none";
+        winnerEl.style.display = "block";
+        winnerEl.textContent = currentDraw.isTroll ? `🪨 ${currentDraw.chosen}` : `🎁 ${currentDraw.chosen}`;
+        statusEl.textContent = "";
+        detailEl.textContent = currentDraw.joke;
+        revealBtn.style.display = "none";
+        playRevealFanfare(currentDraw.isTroll);
+        launchConfetti();
+      };
+
+      nextBtn.onclick = () => {
+        playSleighBell();
+        hideResultPanel("Ekran gizlendi — sıradaki kişi listeden kendini seçsin.");
+      };
+
+      renderLists();
+    }
+
+    function renderView(route, push = true) {
+      activeRoute = views[route] ? route : "home";
+      document.getElementById("appView").innerHTML = views[activeRoute]();
+      document.getElementById("confetti").innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      if (push) {
+        history.pushState({ route: activeRoute }, "", activeRoute === "yilbasi" ? "./yilbasi/" : "./");
+      }
+      if (activeRoute === "yilbasi") initRaffle();
+    }
+
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-nav]");
+      if (!el) return;
+      e.preventDefault();
+      renderView(el.dataset.nav);
+    });
+
+    window.addEventListener("popstate", (e) => {
+      renderView(e.state?.route || "home", false);
+    });
+
+    renderView(location.pathname.includes("/yilbasi") ? "yilbasi" : "home", false);
+  </script>
+</body>
+</html>
