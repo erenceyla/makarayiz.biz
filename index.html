@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #04070e;
-      --panel: rgba(12, 19, 32, 0.72);
+      --panel: rgba(12, 19, 32, 0.7 58);
       --text: #e6edf7;
       --muted: #8fa1b8;
       --gold: #f5c84c;
@@ -354,8 +354,13 @@
           ctx.fillText(ch, c * colW + 4, yPos);
         }
 
-        // Kar yağışı
-        ctx.fillStyle = "rgba(226, 232, 240, 0.68)";
+        // Kar yağışı (tüm sayfalarda sabit)
+        ctx.font = "14px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = activeRoute === "home"
+          ? "rgba(226, 232, 240, 0.68)"
+          : "rgba(226, 232, 240, 0.88)";
         for (const s of snow) {
           s.y = (s.y + s.v) % 1;
           s.x = (s.x + s.drift + 1) % 1;
