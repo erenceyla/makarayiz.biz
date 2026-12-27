@@ -230,6 +230,19 @@
         background: #111827; color: #f5c84c;
         box-shadow: inset 0 0 0 2px #f5c84c;
       }
+      .tb-cell.num.last-drawn {
+        box-shadow: 0 0 0 3px #ffe066, 0 0 14px rgba(255, 224, 102, 0.85), inset 0 0 0 2px #f5c84c;
+        animation: tbLastPulse 1.35s ease-in-out infinite;
+        z-index: 2;
+      }
+      @keyframes tbLastPulse {
+        0%, 100% {
+          box-shadow: 0 0 0 2px #ffe066, 0 0 8px rgba(255, 224, 102, 0.55), inset 0 0 0 2px #f5c84c;
+        }
+        50% {
+          box-shadow: 0 0 0 4px #fff3b0, 0 0 20px rgba(255, 224, 102, 0.95), inset 0 0 0 2px #ffe066;
+        }
+      }
       .tb-card-no-badge {
         width: 84%; height: 84%; border-radius: 50%;
         display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
@@ -243,7 +256,7 @@
         box-shadow: 0 0 0 2px #4ade80, inset 0 0 0 2px #4ade80;
       }
       .tb-pouch-stage {
-        display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0;
+        display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 6px;
       }
       .tb-pouch {
         width: 138px; height: 158px; cursor: grab; user-select: none; touch-action: none;
@@ -254,11 +267,10 @@
       .tb-pouch:active { cursor: grabbing; }
       .tb-pouch svg { width: 100%; height: 100%; overflow: visible; display: block; }
       .tb-pouch-badge {
-        position: absolute; bottom: 18px; left: 22px;
         font-size: 9px; font-weight: 900; letter-spacing: 0.6px;
-        color: #fff6d6; background: rgba(18, 24, 38, 0.72);
-        border: 1px solid rgba(245, 200, 76, 0.7);
-        border-radius: 999px; padding: 2px 7px; pointer-events: none;
+        color: #fff6d6; background: rgba(18, 24, 38, 0.78);
+        border: 1px solid rgba(245, 200, 76, 0.72);
+        border-radius: 999px; padding: 3px 9px; pointer-events: none;
       }
       .tb-pouch.shaking {
         animation: tbStockingShake 0.68s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
@@ -438,7 +450,7 @@
       if (!lobby || !me) {
         root.innerHTML = `
           <section class="card">
-            <span class="tag">v2.2 • 35 Kart</span>
+            <span class="tag">v2.3 • 35 Kart</span>
             <h1 class="title-static" style="text-align:left; margin-top:6px;">ONLINE TOMBALA</h1>
             <p class="sub">Moderatör olarak lobi kur veya mevcut lobiye kullanıcı adınla katılıp 35 kapalı karttan birini seç.</p>
           </section>
@@ -624,8 +636,8 @@
                     <circle cx="79" cy="97" r="1.3" fill="#0f172a" />
                     <polygon points="76,99 84,101 76,103" fill="#fb923c" />
                   </svg>
-                  <span class="tb-pouch-badge">TUT & SALLA</span>
                 </div>
+                <span class="tb-pouch-badge">TUT & SALLA</span>
                 <button class="btn btn-red" id="drawBallBtn" type="button" style="min-width:160px;">SALLA</button>
               </div>
             ` : `<div class="meta">Moderatör keseyi sallıyor...</div>`}
@@ -666,8 +678,9 @@
                     return `<div class="tb-cell" style="background:${myCard.palette.dark}; opacity:0.45;"></div>`;
                   }
                   const isAutoMarked = drawnSet.has(num);
+                  const isLastDrawn = lastBall === num;
                   return `
-                    <div class="tb-cell num ${isAutoMarked ? "auto-marked" : ""} ${rowDone ? "tb-row-complete" : ""}">
+                    <div class="tb-cell num ${isAutoMarked ? "auto-marked" : ""} ${isLastDrawn ? "last-drawn" : ""} ${rowDone ? "tb-row-complete" : ""}">
                       ${num}
                     </div>
                   `;
