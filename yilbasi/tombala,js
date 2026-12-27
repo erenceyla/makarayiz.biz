@@ -33,7 +33,7 @@
       return null;
     }
   }
-// 31 değil
+
   function saveLobby(lobby) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(lobby));
   }
