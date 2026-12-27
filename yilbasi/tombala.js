@@ -24,36 +24,45 @@
   }
 
   function generateCardById(cardId) {
-    const rng = mulberry32(cardId * 9973 + 2026);
-    const grid = Array.from({ length: 3 }, () => Array(9).fill(null));
     const colRanges = [
       [1, 9], [10, 19], [20, 29], [30, 39], [40, 49],
       [50, 59], [60, 69], [70, 79], [80, 90]
     ];
 
-    for (let r = 0; r < 3; r++) {
-      const cols = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-        .map((c) => ({ c, s: rng() }))
-        .sort((a, b) => a.s - b.s)
-        .slice(0, 5)
-        .map((x) => x.c)
-        .sort((a, b) => a - b);
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const rng = mulberry32(cardId * 9973 + 2026 + attempt * 131);
+      const grid = Array.from({ length: 3 }, () => Array(9).fill(null));
+      const colCounts = Array(9).fill(0);
 
-      cols.forEach((c) => {
-        const [min, max] = colRanges[c];
-        let num;
-        do {
-          num = min + Math.floor(rng() * (max - min + 1));
-        } while (grid.some((row) => row[c] === num));
-        grid[r][c] = num;
-      });
+      for (let r = 0; r < 3; r++) {
+        const candidates = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => {
+          const diff = colCounts[a] - colCounts[b];
+          return diff !== 0 ? diff : rng() - 0.5;
+        });
+        const cols = candidates.slice(0, 5).sort((a, b) => a - b);
+
+        cols.forEach((c) => {
+          const [min, max] = colRanges[c];
+          let num;
+          do {
+            num = min + Math.floor(rng() * (max - min + 1));
+          } while (grid.some((row) => row[c] === num));
+          grid[r][c] = num;
+          colCounts[c]++;
+        });
+      }
+
+      if (colCounts.every((cnt) => cnt >= 1)) {
+        return {
+          id: cardId,
+          palette: CARD_PALETTES[(cardId - 1) % CARD_PALETTES.length],
+          grid,
+          flat: grid.flat().filter((n) => n !== null)
+        };
+      }
     }
-    return {
-      id: cardId,
-      palette: CARD_PALETTES[(cardId - 1) % CARD_PALETTES.length],
-      grid,
-      flat: grid.flat().filter((n) => n !== null)
-    };
+
+    return generateCardById(cardId);
   }
 
   const ALL_CARDS = Array.from({ length: TOTAL_CARDS }, (_, i) => generateCardById(i + 1));
@@ -72,6 +81,35 @@
 
   function saveLobby(lobby) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(lobby));
+  }
+
+  function playFanfare(kind) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes =
+        kind === "tombala"
+          ? [523.25, 659.25, 783.99, 1046.5]
+          : kind === "cinko2"
+          ? [523.25, 659.25, 880]
+          : [523.25, 659.25];
+
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + idx * 0.11;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.3);
+      });
+    } catch (_) {}
   }
 
   function evaluateAchievements(lobby) {
@@ -93,20 +131,20 @@
 
       if (fullRows >= 1 && !lobby.milestones.cinko1.includes(playerName)) {
         lobby.milestones.cinko1.push(playerName);
-        newAlerts.push(`🎉 1. ÇİNKO: ${playerName} (Kart #${cardId})`);
+        newAlerts.push({ kind: "cinko1", text: `🎉 1. ÇİNKO: ${playerName} (Kart #${cardId})` });
       }
       if (fullRows >= 2 && !lobby.milestones.cinko2.includes(playerName)) {
         lobby.milestones.cinko2.push(playerName);
-        newAlerts.push(`🔥 2. ÇİNKO: ${playerName} (Kart #${cardId})`);
+        newAlerts.push({ kind: "cinko2", text: `🔥 2. ÇİNKO: ${playerName} (Kart #${cardId})` });
       }
       if (fullRows >= 3 && !lobby.milestones.tombala.includes(playerName)) {
         lobby.milestones.tombala.push(playerName);
-        newAlerts.push(`👑 TOMBALA: ${playerName} (Kart #${cardId})`);
+        newAlerts.push({ kind: "tombala", text: `👑 TOMBALA: ${playerName} (Kart #${cardId})` });
       }
     });
 
     if (newAlerts.length) {
-      lobby.lastAlert = newAlerts[newAlerts.length - 1];
+      lobby.lastAlert = newAlerts[newAlerts.length - 1].text;
       saveLobby(lobby);
     }
     return newAlerts;
@@ -120,25 +158,42 @@
       .tb-alert-overlay {
         position: fixed; inset: 0; z-index: 999;
         display: flex; align-items: center; justify-content: center;
-        background: rgba(4, 7, 14, 0.72); backdrop-filter: blur(4px);
+        background: rgba(4, 7, 14, 0.76); backdrop-filter: blur(5px);
+        overflow: hidden;
+      }
+      .tb-confetti-layer {
+        position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+      }
+      .tb-confetti-piece {
+        position: absolute; top: -16px; width: 10px; height: 18px; border-radius: 3px;
+        animation: tbFall var(--dur, 2.4s) linear var(--delay, 0s) infinite;
+      }
+      @keyframes tbFall {
+        0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(105vh) rotate(720deg); opacity: 0.1; }
       }
       .tb-alert-box {
+        position: relative; z-index: 2;
         background: linear-gradient(145deg, #16203a, #0b1120);
         border: 2px solid var(--gold, #f5c84c);
-        border-radius: 16px; padding: 26px 30px; max-width: 420px; width: 90%;
-        text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.65);
-        animation: tbPop .25s ease-out;
+        border-radius: 18px; padding: 28px 32px; max-width: 440px; width: 90%;
+        text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,0.75);
+        animation: tbPop .28s cubic-bezier(.2,1.3,.4,1);
+      }
+      .tb-alert-box.is-tombala {
+        border-color: #ffe066;
+        box-shadow: 0 0 0 4px rgba(245,200,76,0.28), 0 24px 80px rgba(245,200,76,0.35);
       }
       @keyframes tbPop {
-        from { transform: scale(.85); opacity: 0; }
+        from { transform: scale(.78); opacity: 0; }
         to { transform: scale(1); opacity: 1; }
       }
       .tb-deck-grid {
         display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px;
       }
       .tb-card-back {
-        border: 2px solid rgba(255,255,255,0.28); border-radius: 10px; padding: 14px 8px;
-        text-align: center; cursor: pointer; font-weight: 800; letter-spacing: .5px;
+        border: 2px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 14px 10px;
+        text-align: center; cursor: pointer; font-weight: 800; letter-spacing: .4px;
         transition: transform .15s, box-shadow .15s, opacity .15s;
         user-select: none;
       }
@@ -149,35 +204,41 @@
         opacity: 0.42; cursor: not-allowed; filter: grayscale(0.45);
       }
       .tb-real-card {
-        display: flex; border-radius: 10px; overflow: hidden;
-        border: 3px solid rgba(255,255,255,0.22); box-shadow: 0 10px 24px rgba(0,0,0,0.45);
-      }
-      .tb-card-spine {
-        width: 34px; display: flex; align-items: center; justify-content: center;
-        writing-mode: vertical-rl; transform: rotate(180deg);
-        font-weight: 900; font-size: 13px; letter-spacing: 1px;
-        padding: 6px 2px;
+        border-radius: 14px; padding: 8px;
+        border: 3px solid rgba(255,255,255,0.22);
+        box-shadow: 0 10px 24px rgba(0,0,0,0.45);
       }
       .tb-card-grid {
-        flex: 1; display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px;
-        padding: 6px;
+        display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px;
       }
       .tb-cell {
-        height: 44px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 15px; border: 1px solid rgba(0,0,0,0.2);
-      }
-      .tb-cell.num {
-        background: #ffffff; color: #111827; cursor: pointer; transition: transform .1s, background .15s;
-      }
-      .tb-cell.num.drawn {
-        box-shadow: inset 0 0 0 2px #f5c84c;
-      }
-      .tb-cell.num.marked {
-        background: #111827; color: #f5c84c; transform: scale(0.95);
+        height: 52px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 16px;
+        border: 1px solid rgba(0,0,0,0.18);
         position: relative;
       }
-      .tb-cell.num.marked::after {
-        content: "●"; position: absolute; font-size: 32px; color: rgba(245, 200, 76, 0.25); pointer-events: none;
+      .tb-cell.num {
+        background: #ffffff; color: #111827;
+      }
+      .tb-cell.num.auto-marked {
+        background: #111827; color: #f5c84c;
+        box-shadow: inset 0 0 0 2px #f5c84c;
+      }
+      .tb-cell.num.auto-marked::after {
+        content: "✓"; position: absolute; top: 3px; right: 6px;
+        font-size: 11px; color: #4ade80; font-weight: 900;
+      }
+      .tb-card-no-badge {
+        width: 44px; height: 44px; border-radius: 999px;
+        display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+        font-weight: 900; line-height: 1;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.35);
+      }
+      .tb-card-no-badge small { font-size: 8px; opacity: 0.85; margin-bottom: 1px; }
+      .tb-card-no-badge span { font-size: 14px; }
+      .tb-row-complete .tb-cell.num.auto-marked {
+        box-shadow: 0 0 0 2px #4ade80, inset 0 0 0 2px #4ade80;
       }
       .tb-pouch-stage {
         display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0;
@@ -186,13 +247,10 @@
         width: 138px; height: 158px; cursor: grab; user-select: none; touch-action: none;
         position: relative; display: flex; align-items: center; justify-content: center;
         filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
-        transform-origin: 58% 12%;
-        will-change: transform;
+        transform-origin: 58% 12%; will-change: transform;
       }
       .tb-pouch:active { cursor: grabbing; }
-      .tb-pouch svg {
-        width: 100%; height: 100%; overflow: visible; display: block;
-      }
+      .tb-pouch svg { width: 100%; height: 100%; overflow: visible; display: block; }
       .tb-pouch-badge {
         position: absolute; bottom: 18px; left: 22px;
         font-size: 9px; font-weight: 900; letter-spacing: 0.6px;
@@ -232,7 +290,6 @@
 
     let lobby = loadLobby();
     let me = null;
-    let marked = new Set();
     let activeAlert = null;
     let drawTimer = null;
     let isDrawing = false;
@@ -251,7 +308,10 @@
       } while (lobby.drawn.includes(num));
       lobby.drawn.push(num);
       const alerts = evaluateAchievements(lobby);
-      if (alerts.length) activeAlert = alerts[alerts.length - 1];
+      if (alerts.length) {
+        activeAlert = alerts[alerts.length - 1];
+        playFanfare(activeAlert.kind);
+      }
       saveLobby(lobby);
       render();
     }
@@ -318,9 +378,7 @@
         dragging = false;
         activePointerId = null;
         pouch.style.transform = "";
-        if (travel > 90) {
-          triggerStockingDraw();
-        }
+        if (travel > 90) triggerStockingDraw();
       };
 
       const onAnimEnd = () => pouch.classList.remove("shaking");
@@ -334,11 +392,21 @@
 
     function renderAlert() {
       if (!activeAlert) return "";
+      const colors = ["#f5c84c", "#ef4444", "#3b82f6", "#22c55e", "#ec4899"];
+      const pieces = Array.from({ length: 28 }, (_, i) => {
+        const left = ((i * 37) % 100);
+        const dur = (1.8 + (i % 5) * 0.35).toFixed(2);
+        const delay = ((i % 7) * 0.12).toFixed(2);
+        const bg = colors[i % colors.length];
+        return `<div class="tb-confetti-piece" style="left:${left}%; --dur:${dur}s; --delay:${delay}s; background:${bg};"></div>`;
+      }).join("");
+
       return `
         <div class="tb-alert-overlay" id="tbAlertOverlay">
-          <div class="tb-alert-box">
-            <div style="font-size:26px; font-weight:900; color:var(--gold,#f5c84c); margin-bottom:10px;">${activeAlert}</div>
-            <p class="sub" style="margin-bottom:16px;">Tebrikler! Moderatör oyunu sürdürebilir veya yeni tur başlatabilir.</p>
+          <div class="tb-confetti-layer">${pieces}</div>
+          <div class="tb-alert-box ${activeAlert.kind === "tombala" ? "is-tombala" : ""}">
+            <div style="font-size:26px; font-weight:900; color:var(--gold,#f5c84c); margin-bottom:10px;">${activeAlert.text}</div>
+            <p class="sub" style="margin-bottom:16px;">Çekilen taşlara göre otomatik doğrulandı.</p>
             <button class="btn btn-gold" id="tbCloseAlert" type="button">Tamam</button>
           </div>
         </div>
@@ -384,18 +452,10 @@
           if (!name || !pass || !modName) return;
 
           lobby = {
-            name,
-            pass,
-            mod: modName,
-            players: [modName],
-            cardClaims: {},
-            started: false,
-            drawn: [],
-            milestones: { cinko1: [], cinko2: [], tombala: [] },
-            lastAlert: null
+            name, pass, mod: modName, players: [modName], cardClaims: {},
+            started: false, drawn: [], milestones: { cinko1: [], cinko2: [], tombala: [] }, lastAlert: null
           };
           me = { name: modName, isMod: true };
-          marked = new Set();
           activeAlert = null;
           saveLobby(lobby);
           render();
@@ -407,7 +467,6 @@
           const pass = document.getElementById("jLobbyPass").value.trim();
           const playerName = document.getElementById("jPlayerName").value.trim();
           const errEl = document.getElementById("joinErr");
-
           const saved = loadLobby();
           if (!saved || saved.name.toLowerCase() !== name.toLowerCase()) {
             errEl.textContent = "Bu isimde aktif bir lobi bulunamadı.";
@@ -423,7 +482,6 @@
           }
           lobby = saved;
           me = { name: playerName, isMod: playerName === saved.mod };
-          marked = new Set();
           activeAlert = null;
           render();
         };
@@ -445,22 +503,16 @@
               <button class="btn btn-ghost" id="leaveBtn" type="button">Çık</button>
             </div>
           </section>
-
           <section class="card">
             <div class="tb-deck-grid">
               ${ALL_CARDS.map((card) => {
                 const takenBy = claims[card.id];
                 return `
-                  <button
-                    type="button"
-                    class="tb-card-back"
-                    data-pick="${card.id}"
-                    ${takenBy ? "disabled" : ""}
-                    style="background:${card.palette.bg}; color:${card.palette.text}; border-color:${card.palette.dark};"
-                  >
-                    <div style="font-size:11px; opacity:0.85;">${card.palette.name}</div>
-                    <div style="font-size:20px; margin:2px 0;">#${card.id}</div>
-                    <div style="font-size:10px; opacity:0.9;">${takenBy ? `Alındı: ${takenBy}` : "KAPALI"}</div>
+                  <button type="button" class="tb-card-back" data-pick="${card.id}" ${takenBy ? "disabled" : ""}
+                    style="background:${card.palette.bg}; color:${card.palette.text}; border-color:${card.palette.dark};">
+                    <div style="font-size:10px; opacity:0.85;">${card.palette.name}</div>
+                    <div style="font-size:18px; margin:1px 0;">#${card.id}</div>
+                    <div style="font-size:9px; opacity:0.9;">${takenBy ? `Alındı: ${takenBy}` : "KAPALI"}</div>
                   </button>
                 `;
               }).join("")}
@@ -468,7 +520,6 @@
           </section>
           ${renderAlert()}
         `;
-
         document.getElementById("leaveBtn").onclick = () => { me = null; render(); };
         root.querySelectorAll("button[data-pick]").forEach((btn) => {
           btn.onclick = () => {
@@ -482,6 +533,7 @@
         return;
       }
 
+      const drawnSet = new Set(lobby.drawn);
       const lastBall = lobby.drawn.length ? lobby.drawn[lobby.drawn.length - 1] : null;
       const trackerRows = [...lobby.drawn].reverse().map((num) => {
         const owners = ownersOfNumber(num);
@@ -518,7 +570,6 @@
           <section class="card" style="margin-bottom:0; text-align:center;">
             <div class="meta" style="margin-bottom:6px;">Son Çekilen Taş (${lobby.drawn.length}/90)</div>
             <div class="winner" style="font-size:48px; margin:4px 0 10px;">${lastBall ?? "—"}</div>
-
             ${!lobby.started ? `
               <p class="sub" style="margin-bottom:10px;">Herkes kartını seçince moderatör oyunu başlatır.</p>
               ${me.isMod ? `<button class="btn btn-green" id="startGameBtn" type="button">Oyunu Başlat</button>` : `<div class="meta">Moderatör bekleniyor...</div>`}
@@ -538,14 +589,8 @@
                       </linearGradient>
                     </defs>
                     <path d="M84 20 C84 6, 106 6, 106 24" fill="none" stroke="#991b1b" stroke-width="7" stroke-linecap="round" />
-                    <path
-                      d="M52 38 L106 46 L96 106 C118 112, 130 126, 124 142 C118 156, 94 156, 74 146 C54 136, 44 122, 46 104 Z"
-                      fill="url(#tbVelvet)" stroke="#f5c84c" stroke-width="2.5" stroke-linejoin="round"
-                    />
-                    <rect
-                      x="44" y="20" width="70" height="28" rx="9"
-                      transform="rotate(7 79 34)" fill="url(#tbCuff)" stroke="#cbd5e1" stroke-width="2"
-                    />
+                    <path d="M52 38 L106 46 L96 106 C118 112, 130 126, 124 142 C118 156, 94 156, 74 146 C54 136, 44 122, 46 104 Z" fill="url(#tbVelvet)" stroke="#f5c84c" stroke-width="2.5" stroke-linejoin="round" />
+                    <rect x="44" y="20" width="70" height="28" rx="9" transform="rotate(7 79 34)" fill="url(#tbCuff)" stroke="#cbd5e1" stroke-width="2" />
                     <circle cx="66" cy="84" r="2.5" fill="#fff" opacity="0.85" />
                     <circle cx="96" cy="76" r="2" fill="#fff" opacity="0.75" />
                     <circle cx="106" cy="126" r="2.5" fill="#fff" opacity="0.8" />
@@ -579,21 +624,34 @@
         <section class="card" style="margin-top:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <strong style="color:var(--gold); font-size:14px;">Senin Kartın — #${myCard.id} (${myCard.palette.name})</strong>
-            <span class="meta">Çekilen sayılara tıklayıp kapatabilirsin</span>
+            <span class="meta">Çıkan sayılar otomatik işaretlenir</span>
           </div>
           <div class="tb-real-card" style="background:${myCard.palette.bg};">
-            <div class="tb-card-spine" style="background:${myCard.palette.dark}; color:${myCard.palette.text};">
-              KART NO: ${myCard.id}
-            </div>
             <div class="tb-card-grid">
-              ${myCard.grid.map((row) => row.map((num) => {
-                if (num === null) {
-                  return `<div class="tb-cell" style="background:${myCard.palette.dark}; opacity:0.55;"></div>`;
-                }
-                const isDrawn = lobby.drawn.includes(num);
-                const isMarked = marked.has(num);
-                return `<button type="button" class="tb-cell num ${isDrawn ? "drawn" : ""} ${isMarked ? "marked" : ""}" data-num="${num}">${num}</button>`;
-              }).join("")).join("")}
+              ${myCard.grid.map((row, rIdx) => {
+                const nums = row.filter((n) => n !== null);
+                const rowDone = nums.length === 5 && nums.every((n) => drawnSet.has(n));
+                return row.map((num, cIdx) => {
+                  if (rIdx === 1 && cIdx === 0 && num === null) {
+                    return `
+                      <div class="tb-cell" style="background:transparent; border-color:transparent;">
+                        <div class="tb-card-no-badge" style="background:${myCard.palette.dark}; color:${myCard.palette.text};">
+                          <small>NO</small><span>${myCard.id}</span>
+                        </div>
+                      </div>
+                    `;
+                  }
+                  if (num === null) {
+                    return `<div class="tb-cell" style="background:${myCard.palette.dark}; opacity:0.45;"></div>`;
+                  }
+                  const isAutoMarked = drawnSet.has(num);
+                  return `
+                    <div class="tb-cell num ${isAutoMarked ? "auto-marked" : ""} ${rowDone ? "tb-row-complete" : ""}">
+                      ${num}
+                    </div>
+                  `;
+                }).join("");
+              }).join("")}
             </div>
           </div>
         </section>
@@ -634,15 +692,6 @@
           render();
         };
       }
-
-      root.querySelectorAll("button[data-num]").forEach((btn) => {
-        btn.onclick = () => {
-          const n = Number(btn.dataset.num);
-          if (marked.has(n)) marked.delete(n);
-          else marked.add(n);
-          render();
-        };
-      });
 
       bindPouchInteraction();
     }
