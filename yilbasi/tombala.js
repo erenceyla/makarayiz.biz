@@ -1,7 +1,7 @@
 /* makarayiz.biz — Online Tombala. Odalar kendi Cloudflare sunucumuzda (sunucu/), kurallar sunucu/kurallar/tombala.json dosyasında. */
 (function () {
 "use strict";
-const BAGLANTI = "/assets/baglanti.js?v=1";
+const BAGLANTI = "/assets/baglanti.js?v=2";
 const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const SAVE = "makarayiz_tombala_oda_v3", WAIT = 10000;
 const loaded = {};

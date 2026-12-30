@@ -1,7 +1,8 @@
 /* Oyunların oda sunucusuyla konuşmasını sağlar (WebSocket). window.Makara = { kimlikAl, ref, ZAMAN } */
 (function () {
 "use strict";
-const SUNUCU = ""; // Site Cloudflare dışından açılıyorsa sunucunun adresi (ör. "wss://makarayiz.adin.workers.dev"). Boşsa sayfanın kendi adresi.
+// Site eski adresinden (GitHub Pages) açılsa da odalar Cloudflare sunucusunda çalışır.
+const SUNUCU = /(^|\.)makarayiz\.biz$/.test(location.hostname) ? "wss://makarayiz-biz.erenceylan-19.workers.dev" : "";
 const KOK = SUNUCU || location.origin.replace(/^http/, "ws"), ZAMAN = { ".sv": "timestamp" };
 const hatlar = {}, dinleyen = new Set(); let fark = 0, kisi = null, acik = true;
 function gizli() { let k = null; try { k = localStorage.getItem("makarayiz_kimlik"); } catch (e) {} if (!k) { k = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem("makarayiz_kimlik", k); } catch (e) {} } return k; }

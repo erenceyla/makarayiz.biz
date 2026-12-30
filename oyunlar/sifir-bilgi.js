@@ -3,7 +3,7 @@
 "use strict";
 const OYUN_ADI = "Sıfır Bilgi"; // oyunun görünen adı yalnızca burada
 const OYUN_ALTBASLIK = "Bilgi Yok. Bağlantı Var."; // yalnızca giriş ekranında
-const BAGLANTI = "/assets/baglanti.js?v=1"; // window.Makara: kimlikAl, ref, ZAMAN
+const BAGLANTI = "/assets/baglanti.js?v=2"; // window.Makara: kimlikAl, ref, ZAMAN
 const SAVE = "makarayiz_kelime_oda_v1", WAIT = 10000, EMIN = 600;
 // Gizli Kelime — özgün seçilmiş Türkçe kelime havuzu (700 kelime)
 window.CK_KELIMELER=[
