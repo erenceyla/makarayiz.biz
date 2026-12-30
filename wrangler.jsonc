@@ -6,5 +6,7 @@
   "workers_dev": true,
   "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/ws/*"] },
   "durable_objects": { "bindings": [{ "name": "ODA", "class_name": "Oda" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Oda"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Oda"] }],
+  // Önizlemelerin odaları canlıdakilerden ayrıdır.
+  "previews": { "durable_objects": { "bindings": [{ "name": "ODA", "class_name": "Oda" }] } }
 }
