@@ -1,6 +1,6 @@
 {
-  // Cloudflare ayarı. Panelde projenin adı da "makarayiz" olmalı.
-  "name": "makarayiz",
+  // Cloudflare ayarı. Panelde projenin adı da "makarayiz-biz" olmalı.
+  "name": "makarayiz-biz",
   "main": "sunucu/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/ws/*"] },
