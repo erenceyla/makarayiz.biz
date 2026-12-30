@@ -92,7 +92,7 @@ const sDraw=()=>tone(260,760,.16,.22), sMark=()=>{tone(900,500,.07,.2,'triangle'
 
 
 
-const HTML = `<header class="row" style="justify-content:space-between"><h1>Online Tombala</h1><button id="snd" type="button" aria-pressed="true">Ses: açık</button></header>
+const HTML = `<header class="row" style="justify-content:space-between"><h1>Online Tombala <small class="surum-etiketi">v3.0</small></h1><button id="snd" type="button" aria-pressed="true">Ses: açık</button></header>
 
 <section id="home" class="bare">
 <p class="soft">Lobi kur ya da arkadaşının lobisine katıl. Herkes kendi telefonundan veya bilgisayarından oynar.</p>
@@ -199,6 +199,7 @@ const CSS = `#tombalaRoot{color:#edf2fc;font-size:16px;line-height:1.5;font-fami
 @keyframes tbpop{45%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){#tombalaRoot *,#tombalaRoot *::before,#tombalaRoot *::after{animation-duration:.01s!important;transition:none!important}
 #tombalaRoot .fly{animation:none!important}}
+#tombalaRoot .surum-etiketi{font-size:14px;font-weight:400;color:var(--soft);white-space:nowrap}
 #tombalaRoot button{margin:0;line-height:1.3}
 #tombalaRoot form.panel{display:block}
 #tombalaRoot #emo{display:grid;grid-template-columns:repeat(6,minmax(0,64px))}

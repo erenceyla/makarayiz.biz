@@ -3,6 +3,7 @@
 "use strict";
 const OYUN_ADI = "Sıfır Bilgi"; // oyunun görünen adı yalnızca burada
 const OYUN_ALTBASLIK = "Bilgi Yok. Bağlantı Var."; // yalnızca giriş ekranında
+const SURUM = "v1.0"; // SURUMLER.md ile aynı tut
 const BAGLANTI = "/assets/baglanti.js?v=2"; // window.Makara: kimlikAl, ref, ZAMAN
 const SAVE = "makarayiz_kelime_oda_v1", WAIT = 10000, EMIN = 600;
 // Gizli Kelime — özgün seçilmiş Türkçe kelime havuzu (700 kelime)
@@ -290,6 +291,8 @@ linear-gradient(45deg,var(--bronz) var(--p),transparent 0) 0 100%/50% 50% no-rep
 }
 @media(prefers-reduced-motion:reduce){#codenamesRoot *,#codenamesRoot *::before,#codenamesRoot *::after{animation:none!important;transition:none!important}}
 @media(forced-colors:active){#codenamesRoot .ck-kart{border:1px solid;forced-color-adjust:none}}
+
+#codenamesRoot .ck-surum{font-size:14px;font-weight:400;color:#aebbd4;white-space:nowrap}
 `;
 const loaded = {};
 const load = src => loaded[src] || (loaded[src] = new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; s.remove(); no(new Error("yüklenemedi")); }; document.head.append(s); }));
@@ -508,7 +511,7 @@ const kural = () => el("details", "ck-kural", null, el("summary", "", "Nasıl oy
 const inv = new URLSearchParams(location.search).get("lobi");
 if (inv) { fGir.elements.lobi.value = inv.slice(0, 28); fGir.querySelector("h2").after(el("p", "ck-davet", "“" + inv.slice(0, 28) + "” lobisine davet edildin. Şifreyi ve adını gir.")); }
 const tanitim = el("p", "", "Anlatıcı tek kelimelik ipucu verir, ajanlar masadaki doğru kelimeleri bulur. Tuzağa basan takım anında kaybeder. En az dört kişi gerekir.");
-const home = el("div", "ck-home", null, el("h1", "", OYUN_ADI), el("p", "ck-altbaslik", OYUN_ALTBASLIK), ...(inv ? [fGir, fKur, tanitim, kural()] : [tanitim, kural(), fKur, fGir]));
+const home = el("div", "ck-home", null, el("h1", "", OYUN_ADI + " ", el("small", "ck-surum", SURUM)), el("p", "ck-altbaslik", OYUN_ALTBASLIK), ...(inv ? [fGir, fKur, tanitim, kural()] : [tanitim, kural(), fKur, fGir]));
 const lobby = el("div", "ck-lobby"), game = el("div", "ck-game");
 root.replaceChildren(home, lobby, game, mesaj);
 
