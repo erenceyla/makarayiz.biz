@@ -1,17 +1,7 @@
-/* makarayiz.biz — Online Tombala. Odalar Firebase Realtime Database üzerinde, kurallar database.rules.json dosyasında. */
+/* makarayiz.biz — Online Tombala. Odalar kendi Cloudflare sunucumuzda (sunucu/), kurallar sunucu/kurallar/tombala.json dosyasında. */
 (function () {
 "use strict";
-const firebaseConfig = {
-  apiKey: "AIzaSyBdY9E6MkaaZ9VnMTAk-z--M8YIVPLMb68",
-  authDomain: "makarayiz-97ed3.firebaseapp.com",
-  databaseURL: "https://makarayiz-97ed3-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "makarayiz-97ed3",
-  storageBucket: "makarayiz-97ed3.firebasestorage.app",
-  messagingSenderId: "978082811044",
-  appId: "1:978082811044:web:8fe76a4cd410d1e6176a31"
-};
-
-const LIBS = ["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"];
+const BAGLANTI = "/assets/baglanti.js?v=1";
 const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const SAVE = "makarayiz_tombala_oda_v3", WAIT = 10000;
 const loaded = {};
@@ -355,7 +345,7 @@ let V=null;
 /* ---- Oda durumu ---- */
 let db,uid,base=null,room='',S=null,me='',off=[],clock=0,online=false,entering=false;
 let shown=0,busy=false,held=false,claiming=false,seedShown=null,epoch=0,emoT={},goneT,prevNames={},resumed=false;
-const TS=()=>firebase.database.ServerValue.TIMESTAMP, now=()=>Date.now()+clock;
+const TS=()=>Makara.ZAMAN, now=()=>Date.now()+clock;
 const later=(ms,f)=>{const e=epoch;return setTimeout(()=>{if(!dead&&e===epoch)f()},ms)};
 const list=o=>Object.entries(o||{}).filter(([,v])=>v!=null);
 const drawn=()=>list(S.drawn).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -532,11 +522,7 @@ function watchMod(){
 /* ---- Giriş, çıkış ---- */
 async function connect(){
   if(uid) return;
-  await load(LIBS[0]);await Promise.all([load(LIBS[1]),load(LIBS[2])]);
-  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  const a=firebase.auth();db=firebase.database();
-  let u=await new Promise(ok=>{const stop=a.onAuthStateChanged(x=>{setTimeout(()=>stop(),0);ok(x)})});
-  if(!u)u=(await a.signInAnonymously()).user;uid=u.uid;
+  await load(BAGLANTI);db=Makara;uid=await Makara.kimlikAl();
   db.ref('.info/serverTimeOffset').on('value',s=>clock=s.val()||0);
   db.ref('.info/connected').on('value',s=>{
     const was=online;online=!!s.val();if(dead)return;

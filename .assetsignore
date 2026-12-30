@@ -1,0 +1,9 @@
+.git
+.github
+sunucu
+wrangler.jsonc
+.assetsignore
+DEVIR.md
+CNAME
+node_modules
+.wrangler
