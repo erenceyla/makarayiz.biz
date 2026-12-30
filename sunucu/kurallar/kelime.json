@@ -1,0 +1,260 @@
+{
+ "rules": {
+  "kelime": {
+   "$r": {
+    ".validate": "$r.length <= 40",
+    "info": {
+     ".read": "auth != null",
+     ".write": "auth != null && (root.child('kelime').child($r).child('room/mod').val() === auth.uid || ((!root.child('kelime').child($r).child('room').exists() || root.child('kelime').child($r).child('info/at').val() < now - 21600000 || root.child('kelime').child($r).child('room/mod').val() === auth.uid || (root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('online').val() === false && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('at').val() < now - 300000)) && newData.parent().child('room/mod').val() === auth.uid))",
+     ".validate": "newData.hasChildren(['at'])",
+     "at": {
+      ".validate": "newData.val() === now"
+     },
+     "$x": {
+      ".validate": false
+     }
+    },
+    "code": {
+     ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid) || ((!root.child('kelime').child($r).child('room').exists() || root.child('kelime').child($r).child('info/at').val() < now - 21600000 || root.child('kelime').child($r).child('room/mod').val() === auth.uid || (root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('online').val() === false && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('at').val() < now - 300000)) && newData.parent().child('room/mod').val() === auth.uid))",
+     ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+    },
+    "join": {
+     ".write": "auth != null && !newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid",
+     "$u": {
+      ".write": "auth != null && $u === auth.uid",
+      ".validate": "newData.isString() && newData.val() === newData.parent().parent().child('code').val()"
+     }
+    },
+    "key": {
+     ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (!newData.parent().child('room').exists() || newData.parent().child('room/phase').val() === 'kur' || newData.parent().child('room/phase').val() === 'lobby')) || (!newData.exists() && (!root.child('kelime').child($r).child('room').exists() || root.child('kelime').child($r).child('info/at').val() < now - 21600000 || root.child('kelime').child($r).child('room/mod').val() === auth.uid || (root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('online').val() === false && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('at').val() < now - 300000)) && newData.parent().child('room/mod').val() === auth.uid && newData.parent().child('room/phase').val() === 'lobby'))",
+     "$e": {
+      ".read": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && $e === '' + root.child('kelime').child($r).child('room/el').val() && (((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/gordu').child(auth.uid).val() === true) || (root.child('kelime').child($r).child('room/phase').val() === 'bitti' && root.child('kelime').child($r).child('room/kazanan').exists()))",
+      ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && (root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && $e === '' + root.child('kelime').child($r).child('room/el').val() && !data.exists() && newData.exists() && root.child('kelime').child($r).child('room/phase').val() === 'kur' && !root.child('kelime').child($r).child('room/kazanan').exists() && !newData.parent().parent().child('room/kazanan').exists() && newData.parent().parent().child('room/phase').val() === 'oyun' && newData.parent().parent().child('room/gordu').child(auth.uid).val() === true",
+      ".validate": "newData.hasChildren(['s','0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24'])",
+      "s": {
+       ".validate": "newData.isString() && newData.val() === '' + newData.parent().child('0').val() + newData.parent().child('1').val() + newData.parent().child('2').val() + newData.parent().child('3').val() + newData.parent().child('4').val() + newData.parent().child('5').val() + newData.parent().child('6').val() + newData.parent().child('7').val() + newData.parent().child('8').val() + newData.parent().child('9').val() + newData.parent().child('10').val() + newData.parent().child('11').val() + newData.parent().child('12').val() + newData.parent().child('13').val() + newData.parent().child('14').val() + newData.parent().child('15').val() + newData.parent().child('16').val() + newData.parent().child('17').val() + newData.parent().child('18').val() + newData.parent().child('19').val() + newData.parent().child('20').val() + newData.parent().child('21').val() + newData.parent().child('22').val() + newData.parent().child('23').val() + newData.parent().child('24').val() && (root.child('kelime').child($r).child('room/ilk').val() === 'k' ? (newData.val().matches(/^[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*$/) && newData.val().matches(/^[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*$/)) : (newData.val().matches(/^[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*m[ktx]*$/) && newData.val().matches(/^[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*k[mtx]*$/))) && newData.val().matches(/^[kmx]*t[kmx]*t[kmx]*t[kmx]*t[kmx]*t[kmx]*t[kmx]*t[kmx]*$/) && newData.val().matches(/^[kmt]*x[kmt]*$/)"
+      },
+      "$i": {
+       ".validate": "$i.matches(/^([0-9]|1[0-9]|2[0-4])$/) && newData.isString() && newData.val().matches(/^[kmtx]$/)"
+      }
+     }
+    },
+    "room": {
+     ".read": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val()",
+     ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid) || ((!root.child('kelime').child($r).child('room').exists() || root.child('kelime').child($r).child('info/at').val() < now - 21600000 || root.child('kelime').child($r).child('room/mod').val() === auth.uid || (root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('online').val() === false && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('at').val() < now - 300000)) && newData.child('mod').val() === auth.uid && newData.parent().child('join').child(auth.uid).exists() && newData.parent().child('info/at').val() === now && newData.child('phase').val() === 'lobby' && !newData.child('skor').exists() && !newData.child('gordu').exists() && !newData.parent().child('key').exists()))",
+     ".validate": "newData.hasChildren(['name','mod','phase','sure','players'])",
+     "name": {
+      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 28"
+     },
+     "mod": {
+      ".write": "auth != null && ((root.child('kelime').child($r).child('room/mod').val() === auth.uid && (root.child('kelime').child($r).child('room/phase').val() === 'lobby' || root.child('kelime').child($r).child('room/phase').val() === 'bitti') && root.child('kelime').child($r).child('room/players').child(newData.val()).child('online').val() === true) || (auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && (!root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).exists() || root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('left').val() === true || (root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('online').val() === false && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/mod').val()).child('at').val() < now - 9000)) && root.child('kelime').child($r).child('room/players').child(newData.val()).child('online').val() === true))",
+      ".validate": "newData.isString() && newData.parent().child('players').child(newData.val()).exists()"
+     },
+     "phase": {
+      ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.val() === 'lobby' || (newData.val() === 'kur' && (root.child('kelime').child($r).child('room/phase').val() === 'lobby' || root.child('kelime').child($r).child('room/phase').val() === 'bitti')))) || (newData.val() === 'oyun' && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'kur' && newData.parent().child('phase').val() === 'oyun')) || (newData.val() === 'bitti' && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists())))",
+      ".validate": "(newData.val() === 'lobby' && !newData.parent().child('gordu').exists() && !newData.parent().child('open').exists() && !newData.parent().child('ipucu').exists() && !newData.parent().child('tur').exists() && !newData.parent().child('guess').exists() && !newData.parent().child('kalan').exists() && !newData.parent().child('kazanan').exists() && !newData.parent().child('isaret').exists() && !newData.parent().child('itiraz').exists() && !newData.parent().parent().child('key').exists()) || (newData.val() === 'kur' && !newData.parent().child('gordu').exists() && !newData.parent().child('open').exists() && !newData.parent().child('ipucu').exists() && !newData.parent().child('tur').exists() && !newData.parent().child('guess').exists() && !newData.parent().child('kalan').exists() && !newData.parent().child('kazanan').exists() && !newData.parent().child('isaret').exists() && !newData.parent().child('itiraz').exists() && !newData.parent().parent().child('key').exists() && newData.parent().hasChildren(['ilk','el','kelimeler']) && root.child('kelime').child($r).child('room/players').child(newData.parent().child('anlatici/k').val()).child('online').val() === true && root.child('kelime').child($r).child('room/players').child(newData.parent().child('anlatici/m').val()).child('online').val() === true) || (newData.val() === 'oyun' && newData.parent().parent().child('key').child('' + root.child('kelime').child($r).child('room/el').val()).exists() && newData.parent().hasChildren(['tur','kalan'])) || (newData.val() === 'bitti' && newData.parent().child('kazanan').exists())"
+     },
+     "sure": {
+      ".write": "auth != null && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (root.child('kelime').child($r).child('room/phase').val() === 'lobby' || root.child('kelime').child($r).child('room/phase').val() === 'bitti')",
+      ".validate": "newData.val() === 0 || newData.val() === 60 || newData.val() === 90 || newData.val() === 120"
+     },
+     "ilk": {
+      ".write": "auth != null && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (root.child('kelime').child($r).child('room/phase').val() === 'lobby' || root.child('kelime').child($r).child('room/phase').val() === 'bitti') && newData.parent().child('phase').val() === 'kur'",
+      ".validate": "(newData.val() === 'k' || newData.val() === 'm')"
+     },
+     "el": {
+      ".write": "auth != null && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (root.child('kelime').child($r).child('room/phase').val() === 'lobby' || root.child('kelime').child($r).child('room/phase').val() === 'bitti') && newData.parent().child('phase').val() === 'kur'",
+      ".validate": "newData.isNumber()"
+     },
+     "kelimeler": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')) || (root.child('kelime').child($r).child('room/mod').val() === auth.uid && (root.child('kelime').child($r).child('room/phase').val() === 'lobby' || root.child('kelime').child($r).child('room/phase').val() === 'bitti') && newData.parent().child('phase').val() === 'kur'))",
+      ".validate": "newData.hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24'])",
+      "$i": {
+       ".validate": "$i.matches(/^([0-9]|1[0-9]|2[0-4])$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+      }
+     },
+     "players": {
+      "$u": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && (($u === auth.uid && (newData.exists() || root.child('kelime').child($r).child('room/phase').val() === 'lobby')) || (!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && newData.parent().parent().child('phase').val() === 'lobby'))",
+       ".validate": "newData.hasChildren(['name','online','at','takim'])",
+       "name": {
+        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16 && (newData.val() === data.val() || !data.exists() || newData.parent().parent().parent().child('phase').val() === 'lobby')"
+       },
+       "online": {
+        ".validate": "newData.isBoolean()"
+       },
+       "left": {
+        ".validate": "newData.isBoolean()"
+       },
+       "at": {
+        ".validate": "newData.val() === now || newData.val() === data.val()"
+       },
+       "takim": {
+        ".write": "auth != null && root.child('kelime').child($r).child('room/mod').val() === auth.uid && root.child('kelime').child($r).child('room/phase').val() === 'lobby' && root.child('kelime').child($r).child('room/players').child($u).exists() && newData.exists()",
+        ".validate": "((newData.val() === 'k' || newData.val() === 'm') || newData.val() === '') && (newData.val() === data.val() || newData.parent().parent().parent().child('phase').val() === 'lobby' || !data.exists() || data.val() === '') && (newData.parent().parent().parent().child('anlatici/k').val() !== $u || newData.val() === 'k') && (newData.parent().parent().parent().child('anlatici/m').val() !== $u || newData.val() === 'm')"
+       },
+       "$x": {
+        ".validate": false
+       }
+      }
+     },
+     "anlatici": {
+      "$t": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((root.child('kelime').child($r).child('room/mod').val() === auth.uid && newData.parent().parent().child('phase').val() === 'lobby') || (root.child('kelime').child($r).child('room/phase').val() === 'lobby' && ((data.val() === auth.uid && !newData.exists()) || (newData.val() === auth.uid && (!data.exists() || !root.child('kelime').child($r).child('room/players').child(data.val()).exists())))) || (root.child('kelime').child($r).child('room/mod').val() === auth.uid && newData.exists() && (root.child('kelime').child($r).child('room/phase').val() === 'kur' || root.child('kelime').child($r).child('room/phase').val() === 'oyun') && root.child('kelime').child($r).child('room/players').child(data.val()).child('online').val() !== true && root.child('kelime').child($r).child('room/players').child(newData.val()).child('online').val() === true && Object.entries(root.child('kelime').child($r).child('room/players').val()).some(([u, p]) => p.takim === $t && p.left !== true && (p.online === true) && u !== newData.val() && u !== root.child('kelime').child($r).child('room/anlatici').child($t).val() && root.child('kelime').child($r).child('room/gordu').child(u).val() !== true)) || (newData.val() === auth.uid && (root.child('kelime').child($r).child('room/phase').val() === 'kur' || root.child('kelime').child($r).child('room/phase').val() === 'oyun') && root.child('kelime').child($r).child('room/players').child(auth.uid).child('takim').val() === $t && root.child('kelime').child($r).child('room/players').child(auth.uid).child('online').val() === true && (root.child('kelime').child($r).child('room/players').child(data.val()).child('left').val() === true || (root.child('kelime').child($r).child('room/players').child(data.val()).child('online').val() === false && root.child('kelime').child($r).child('room/players').child(data.val()).child('at').val() <= now - 10000)) && Object.entries(root.child('kelime').child($r).child('room/players').val()).some(([u, p]) => p.takim === $t && p.left !== true && (p.online === true) && u !== auth.uid && u !== root.child('kelime').child($r).child('room/anlatici').child($t).val() && root.child('kelime').child($r).child('room/gordu').child(u).val() !== true)))",
+       ".validate": "($t === 'k' || $t === 'm') && newData.parent().parent().child('players').child(newData.val()).child('takim').val() === $t"
+      }
+     },
+     "gordu": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')))",
+      "$u": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && $u === auth.uid && newData.val() === true && (root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() !== 'lobby'",
+       ".validate": "newData.val() === true"
+      }
+     },
+     "tur": {
+      ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')) || (((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'kur' && newData.parent().child('phase').val() === 'oyun') && newData.child('no').val() === 1 && newData.child('takim').val() === root.child('kelime').child($r).child('room/ilk').val() && newData.child('asama').val() === 'ipucu' && newData.child('hak').val() === 0 && newData.child('bas').val() === now) || (root.child('kelime').child($r).child('room/phase').val() === 'oyun' && newData.child('no').val() === root.child('kelime').child($r).child('room/tur/no').val() && newData.child('takim').val() === root.child('kelime').child($r).child('room/tur/takim').val() && newData.child('asama').val() === 'tahmin' && root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' && root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() === auth.uid && newData.child('bas').val() === now && newData.child('hak').val() === (newData.parent().child('ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('s').val() > 0 ? newData.parent().child('ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('s').val() + 1 : 99) && newData.parent().child('ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).exists()) || (root.child('kelime').child($r).child('room/phase').val() === 'oyun' && newData.child('no').val() === root.child('kelime').child($r).child('room/tur/no').val() && newData.child('takim').val() === root.child('kelime').child($r).child('room/tur/takim').val() && newData.child('asama').val() === 'tahmin' && root.child('kelime').child($r).child('room/tur/asama').val() === 'tahmin' && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists()) && newData.child('hak').val() === root.child('kelime').child($r).child('room/tur/hak').val() - 1 && newData.child('bas').val() === root.child('kelime').child($r).child('room/tur/bas').val() && newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).child('r').val() === root.child('kelime').child($r).child('room/tur/takim').val()) || (root.child('kelime').child($r).child('room/phase').val() === 'oyun' && newData.child('no').val() === root.child('kelime').child($r).child('room/tur/no').val() && newData.child('takim').val() === root.child('kelime').child($r).child('room/tur/takim').val() && newData.child('asama').val() === root.child('kelime').child($r).child('room/tur/asama').val() && newData.child('hak').val() === root.child('kelime').child($r).child('room/tur/hak').val() && newData.child('bas').val() === now && newData.parent().child('anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() !== root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val()) || (root.child('kelime').child($r).child('room/phase').val() === 'oyun' && newData.child('no').val() === root.child('kelime').child($r).child('room/tur/no').val() + 1 && newData.child('takim').val() === (root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k') && newData.child('asama').val() === 'ipucu' && newData.child('hak').val() === 0 && newData.child('bas').val() === now && !newData.parent().child('guess').exists() && newData.parent().child('phase').val() === 'oyun' && (((root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/players').child(auth.uid).child('takim').val() === root.child('kelime').child($r).child('room/tur/takim').val() && root.child('kelime').child($r).child('room/gordu').child(auth.uid).val() !== true && !((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid))) && root.child('kelime').child($r).child('room/tur/asama').val() === 'tahmin' && root.child('kelime').child($r).child('room/tur/hak').val() < (root.child('kelime').child($r).child('room/ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('s').val() > 0 ? root.child('kelime').child($r).child('room/ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('s').val() + 1 : 99) && !root.child('kelime').child($r).child('room/guess').exists()) || ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists()) || (root.child('kelime').child($r).child('room/sure').val() > 0 && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' || root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val()).child('online').val() === true ? root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() : root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val()).child('online').val() === true && now >= ((root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' || root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val()).child('online').val() === true ? root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() : root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val()).child('at').val() > root.child('kelime').child($r).child('room/tur/bas').val() ? root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' || root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val()).child('online').val() === true ? root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() : root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val()).child('at').val() : root.child('kelime').child($r).child('room/tur/bas').val()) + root.child('kelime').child($r).child('room/sure').val() * 1000 + (root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' && root.child('kelime').child($r).child('room/tur/no').val() <= 2 ? 60000 : 0)) + (root.child('kelime').child($r).child('room/guess').exists() ? 8000 : 0)) || (root.child('kelime').child($r).child('room/mod').val() === auth.uid && (!Object.entries(root.child('kelime').child($r).child('room/players').val()).some(([u, p]) => p.takim === root.child('kelime').child($r).child('room/tur/takim').val() && p.left !== true && ((p.online === true || p.at > now - 10000)) && u !== '' && u !== root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() && root.child('kelime').child($r).child('room/gordu').child(u).val() !== true) || ((root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val()).child('online').val() !== true && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val()).child('at').val() <= now - 10000) && (root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' || (root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val()).child('online').val() !== true && root.child('kelime').child($r).child('room/players').child(root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val()).child('at').val() <= now - 10000))))) || (root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val() === auth.uid && root.child('kelime').child($r).child('room/tur/asama').val() === 'tahmin' && root.child('kelime').child($r).child('room/tur/hak').val() === (root.child('kelime').child($r).child('room/ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('s').val() > 0 ? root.child('kelime').child($r).child('room/ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('s').val() + 1 : 99) && !root.child('kelime').child($r).child('room/guess').exists() && newData.parent().child('itiraz').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val() === (root.child('kelime').child($r).child('room/itiraz').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).exists() ? root.child('kelime').child($r).child('room/itiraz').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val() + 1 : 1) && newData.parent().child('ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('iptal').val() === true))))",
+      ".validate": "newData.hasChildren(['no','takim','asama','hak','bas'])",
+      "no": {
+       ".validate": "newData.isNumber()"
+      },
+      "takim": {
+       ".validate": "(newData.val() === 'k' || newData.val() === 'm')"
+      },
+      "asama": {
+       ".validate": "newData.val() === 'ipucu' || newData.val() === 'tahmin'"
+      },
+      "hak": {
+       ".validate": "newData.isNumber()"
+      },
+      "bas": {
+       ".validate": "newData.isNumber()"
+      },
+      "$x": {
+       ".validate": false
+      }
+     },
+     "ipucu": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')))",
+      "$n": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/anlatici').child(root.child('kelime').child($r).child('room/tur/takim').val()).val() === auth.uid && root.child('kelime').child($r).child('room/tur/asama').val() === 'ipucu' && $n === '' + root.child('kelime').child($r).child('room/tur/no').val() && !data.exists() && newData.exists() && newData.parent().parent().child('tur/asama').val() === 'tahmin' && newData.parent().parent().child('tur/no').val() === root.child('kelime').child($r).child('room/tur/no').val()",
+       ".validate": "newData.hasChildren(['k','s','takim','u','t'])",
+       "k": {
+        ".validate": "newData.isString() && (newData.val() === data.val() || newData.val().matches(/^[A-PR-VYZÇĞİÖŞÜ]{2,20}$/))"
+       },
+       "s": {
+        ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -1 && newData.val() <= 9"
+       },
+       "takim": {
+        ".validate": "newData.val() === data.val() || newData.val() === root.child('kelime').child($r).child('room/tur/takim').val()"
+       },
+       "u": {
+        ".validate": "newData.val() === data.val() || newData.val() === auth.uid"
+       },
+       "t": {
+        ".validate": "newData.val() === data.val() || newData.val() === now"
+       },
+       "iptal": {
+        ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val() === auth.uid && $n === '' + root.child('kelime').child($r).child('room/tur/no').val() && root.child('kelime').child($r).child('room/tur/asama').val() === 'tahmin' && newData.val() === true && newData.parent().parent().parent().child('tur/no').val() === root.child('kelime').child($r).child('room/tur/no').val() + 1",
+        ".validate": "newData.val() === true && data.parent().exists()"
+       },
+       "$x": {
+        ".validate": false
+       }
+      }
+     },
+     "itiraz": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')))",
+      "$t": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && $t === (root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k') && root.child('kelime').child($r).child('room/anlatici').child((root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')).val() === auth.uid && newData.parent().parent().child('tur/no').val() === root.child('kelime').child($r).child('room/tur/no').val() + 1 && newData.parent().parent().child('ipucu').child('' + root.child('kelime').child($r).child('room/tur/no').val()).child('iptal').val() === true && newData.val() === (data.exists() ? data.val() + 1 : 1)",
+       ".validate": "newData.isNumber() && newData.val() <= 2"
+      }
+     },
+     "isaret": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')))",
+      "$u": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && $u === auth.uid && (!newData.exists() || ((root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/players').child(auth.uid).child('takim').val() === root.child('kelime').child($r).child('room/tur/takim').val() && root.child('kelime').child($r).child('room/gordu').child(auth.uid).val() !== true && !((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid))) && root.child('kelime').child($r).child('room/tur/asama').val() === 'tahmin' && newData.child('no').val() === root.child('kelime').child($r).child('room/tur/no').val()))",
+       ".validate": "newData.hasChildren(['i','no'])",
+       "i": {
+        ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 24"
+       },
+       "no": {
+        ".validate": "newData.isNumber()"
+       },
+       "$x": {
+        ".validate": false
+       }
+      }
+     },
+     "guess": {
+      ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')) || (newData.exists() && !data.exists() && (root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/players').child(auth.uid).child('takim').val() === root.child('kelime').child($r).child('room/tur/takim').val() && root.child('kelime').child($r).child('room/gordu').child(auth.uid).val() !== true && !((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid))) && root.child('kelime').child($r).child('room/tur/asama').val() === 'tahmin') || (!newData.exists() && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists())) || (!newData.exists() && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && newData.parent().child('tur/no').val() === root.child('kelime').child($r).child('room/tur/no').val() + 1))",
+      ".validate": "newData.hasChildren(['i','u','no','t','ac'])",
+      "ac": {
+       ".validate": "newData.val() === (root.child('kelime').child($r).child('room/open').exists() ? Object.keys(root.child('kelime').child($r).child('room/open').val()).length : 0)"
+      },
+      "i": {
+       ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 24 && !root.child('kelime').child($r).child('room/open').child('' + newData.val()).exists()"
+      },
+      "u": {
+       ".validate": "newData.val() === auth.uid"
+      },
+      "no": {
+       ".validate": "newData.val() === root.child('kelime').child($r).child('room/tur/no').val()"
+      },
+      "t": {
+       ".validate": "newData.val() === now"
+      },
+      "$x": {
+       ".validate": false
+      }
+     },
+     "open": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')))",
+      "$i": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && (root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/gordu').child(auth.uid).val() === true && !data.exists() && newData.exists() && root.child('kelime').child($r).child('room/guess').exists() && $i === '' + root.child('kelime').child($r).child('room/guess/i').val()",
+       ".validate": "newData.hasChildren(['r','u','no','t']) && newData.child('r').val() === root.child('kelime').child($r).child('key').child('' + root.child('kelime').child($r).child('room/el').val()).child($i).val() && !newData.parent().parent().child('guess').exists() && (newData.child('r').val() === 'x' ? (newData.parent().parent().child('phase').val() === 'bitti' && newData.parent().parent().child('kazanan').val() === (root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')) : (newData.child('r').val() === 't' ? (newData.parent().parent().child('phase').val() === 'oyun' && newData.parent().parent().child('tur/no').val() === root.child('kelime').child($r).child('room/tur/no').val() + 1) : (newData.parent().parent().child('kalan').child(newData.child('r').val()).val() === root.child('kelime').child($r).child('room/kalan').child(newData.child('r').val()).val() - 1 && (root.child('kelime').child($r).child('room/kalan').child(newData.child('r').val()).val() === 1 ? (newData.parent().parent().child('phase').val() === 'bitti' && newData.parent().parent().child('kazanan').val() === newData.child('r').val()) : (newData.parent().parent().child('phase').val() === 'oyun' && newData.parent().parent().child('tur/no').val() === (newData.child('r').val() === root.child('kelime').child($r).child('room/tur/takim').val() && root.child('kelime').child($r).child('room/tur/hak').val() > 1 ? root.child('kelime').child($r).child('room/tur/no').val() : root.child('kelime').child($r).child('room/tur/no').val() + 1) && (newData.child('r').val() !== root.child('kelime').child($r).child('room/tur/takim').val() || root.child('kelime').child($r).child('room/tur/hak').val() === 1 || newData.parent().parent().child('tur/hak').val() === root.child('kelime').child($r).child('room/tur/hak').val() - 1))))))",
+       "r": {
+        ".validate": "newData.isString()"
+       },
+       "u": {
+        ".validate": "newData.val() === root.child('kelime').child($r).child('room/guess/u').val()"
+       },
+       "no": {
+        ".validate": "newData.val() === root.child('kelime').child($r).child('room/tur/no').val()"
+       },
+       "t": {
+        ".validate": "newData.val() === now"
+       },
+       "$x": {
+        ".validate": false
+       }
+      }
+     },
+     "kalan": {
+      ".write": "auth != null && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')) || (auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'kur' && newData.parent().child('phase').val() === 'oyun') && newData.child('k').val() === (root.child('kelime').child($r).child('room/ilk').val() === 'k' ? 9 : 8) && newData.child('m').val() === (root.child('kelime').child($r).child('room/ilk').val() === 'k' ? 8 : 9)))",
+      ".validate": "newData.hasChildren(['k','m'])",
+      "$t": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists()) && newData.parent().parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).child('r').val() === $t && newData.val() === data.val() - 1",
+       ".validate": "($t === 'k' || $t === 'm') && newData.isNumber()"
+      }
+     },
+     "kazanan": {
+      ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((!newData.exists() && root.child('kelime').child($r).child('room/mod').val() === auth.uid && (newData.parent().child('phase').val() === 'kur' || newData.parent().child('phase').val() === 'lobby')) || (((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists()) && newData.parent().child('phase').val() === 'bitti' && ((newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).child('r').val() === 'x' && newData.val() === (root.child('kelime').child($r).child('room/tur/takim').val() === 'k' ? 'm' : 'k')) || (newData.parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).child('r').val() === newData.val() && newData.parent().child('kalan').child(newData.val()).val() === 0))))",
+      ".validate": "(newData.val() === 'k' || newData.val() === 'm')"
+     },
+     "skor": {
+      "$t": {
+       ".write": "auth != null && root.child('kelime').child($r).child('code').exists() && root.child('kelime').child($r).child('join').child(auth.uid).val() === root.child('kelime').child($r).child('code').val() && ((root.child('kelime').child($r).child('room/anlatici/k').val() === auth.uid || root.child('kelime').child($r).child('room/anlatici/m').val() === auth.uid) && root.child('kelime').child($r).child('room/phase').val() === 'oyun' && root.child('kelime').child($r).child('room/guess').exists() && !root.child('kelime').child($r).child('room/open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists() && newData.parent().parent().child('open').child('' + root.child('kelime').child($r).child('room/guess/i').val()).exists()) && newData.parent().parent().child('phase').val() === 'bitti' && newData.parent().parent().child('kazanan').val() === $t && newData.val() === (data.exists() ? data.val() + 1 : 1)",
+       ".validate": "($t === 'k' || $t === 'm') && newData.isNumber()"
+      }
+     },
+     "$x": {
+      ".validate": false
+     }
+    },
+    "$x": {
+     ".validate": false
+    }
+   }
+  }
+ }
+}

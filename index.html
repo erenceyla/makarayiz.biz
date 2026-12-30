@@ -26,6 +26,7 @@
   <script src="/assets/bg-fx.js?v=2"></script>
   <script src="/yilbasi/cekilis.js?v=3"></script>
   <script src="/yilbasi/tombala.js?v=7"></script>
+  <script src="/oyunlar/sifir-bilgi.js?v=1"></script>
   <script>
     let activeRoute = "home";
     let activeCategory = "yilbasi";
@@ -68,9 +69,9 @@
               <p>Yasaklı kelimeler, takımlar ve süre sayacı.</p>
             </a>
             <a class="menu-card" href="/oyunlar/codenames/" data-nav="codenames" data-cat="party">
-              <span class="tag tag-soon">Yakında</span>
-              <h2>🕵️ Codenames</h2>
-              <p>Ajan tahtası, casus şifresi ve tur yönetimi.</p>
+              <span class="tag">Hazır</span>
+              <h2>🕵️ Sıfır Bilgi</h2>
+              <p>Bilgi Yok. Bağlantı Var. İki takım, tek kelimelik ipuçları.</p>
             </a>
           </div>
         </section>
@@ -143,11 +144,7 @@
       codenames: () => `
         <div class="wrap">
           <div class="top"><a class="back" href="/" data-nav="home">← Ana Sayfa</a></div>
-          <section class="card">
-            <span class="tag tag-soon">Yakında</span>
-            <h1 class="title-static" style="text-align:left; margin-top:6px;">CODENAMES</h1>
-            <p class="sub">Parti Oyunları menüsündeki modül ayrı dosya olarak hazırlanıyor.</p>
-          </section>
+          <div id="codenamesRoot"></div>
         </div>
       `
     };
@@ -203,6 +200,7 @@
         cleanupRoute = window.initCekilis();
       }
       if (activeRoute === "tombala") mountTombala();
+      if (activeRoute === "codenames" && typeof window.initCodenames === "function") cleanupRoute = window.initCodenames();
     }
 
     document.addEventListener("click", (e) => {
