@@ -580,7 +580,10 @@ async function resume(){
     await connect();await ready3D();const b=db.ref('tombala/'+o.room),v=(await b.child('room').get()).val();
     if(dead)return;if(!v||!(v.players||{})[uid]||v.players[uid].left)throw 0;
     base=b;room=o.room;me=o.name;resumed=true;attach();
-  }catch(e){if(!dead){save(null);say('Önceki lobi kapanmış. Yeni bir lobi kurabilirsin.')}}
+  }catch(e){
+    if(!dead&&e&&(e.code==='NETWORK'||e.message==='yüklenemedi')){say('Sunucuya ulaşılamıyor, yeniden deneniyor…');entering=false;setTimeout(()=>{if(!dead&&!S&&!entering)resume()},2000);return}
+    if(!dead){save(null);say('Önceki lobi kapanmış. Yeni bir lobi kurabilirsin.')}
+  }
   entering=false;
 }
 async function ready3D(){if(V)return;try{await load(THREE_URL);V=view3D()}catch(e){V=view2D()}}
