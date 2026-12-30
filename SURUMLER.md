@@ -11,4 +11,5 @@
 | Online Tombala | v3.0 | 30.12.2026 | Gerçek online lobi, 3D sahne, yeni kart düzeni, kutlamalar, skor, emoji |
 | Online Tombala | v2.4 | 27.12.2026 | Tek cihazda oynanan sürüm |
 | Sıfır Bilgi | v1.0 | önizlemede | İlk sürüm: iki takım, online lobi, renkleri gizli tutan sunucu |
+| Yılbaşı Çekilişi | v2.1 | 30.12.2026 | 8-bit Jingle Bells, yeni örnek isimler |
 | Yılbaşı Çekilişi | v2.0 | 27.12.2026 | Gizli perde, voxel elfler, Troll Mod |

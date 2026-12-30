@@ -84,7 +84,7 @@
   }
 
   window.initCekilis = function () {
-    const initialNames = ["Eren", "Anıl", "Azize", "Erim", "Simay", "Fırat", "Şevval"];
+    const initialNames = ["Eren", "Ada", "Can", "Deniz", "Ece", "Mert", "Zeynep"];
     const trollJokes = [
       "Algoritma bozulmadı, evren yine Eren dedi.",
       "Yılbaşı hediyesi yerine 1 çuval kömür ve bulaşık nöbeti Eren'e yazıldı.",
@@ -121,15 +121,44 @@
       osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + dur + 0.03);
       if (track) { const entry = { osc, gain }; activeNodes.push(entry); activeTimers.push(setTimeout(() => { activeNodes = activeNodes.filter((n) => n !== entry); }, (delay + dur + 0.08) * 1000)); }
     };
+    // "Jingle Bells" (J. Pierpont, 1857) nakaratı, dört kanallı 8-bit düzenleme: ana ses, eşlik, bas, davul
+    const CHIP_BPM = 208, CHIP_SEC = (16 * 4 + 1) * 60 / CHIP_BPM;
+    let chipOut = null, chipTimer = 0, bgmHeld = false;
+    const chipMelody =
+      "E5:1 E5:1 E5:2|E5:1 E5:1 E5:2|E5:1 G5:1 C5:1.5 D5:.5|E5:4|F5:1 F5:1 F5:1.5 F5:.5|F5:1 E5:1 E5:1 E5:.5 E5:.5|E5:1 D5:1 D5:1 E5:1|D5:2 G5:2|" +
+      "E5:1 E5:1 E5:2|E5:1 E5:1 E5:2|E5:1 G5:1 C5:1.5 D5:.5|E5:4|F5:1 F5:1 F5:1.5 F5:.5|F5:1 E5:1 E5:1 E5:.5 E5:.5|G5:1 G5:1 F5:1 D5:1|C5:4";
+    const chipChords = ["C", "C", "C", "C", "F", "C", "D", "G", "C", "C", "C", "C", "F", "C", "G", "C"];
+    const chipNotes = { C: ["C3", "G2", "E4", "G4", "C5"], F: ["F2", "C3", "F4", "A4", "C5"], G: ["G2", "D3", "D4", "G4", "B4"], D: ["D3", "A2", "D4", "F#4", "A4"] };
+    const chipHz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); return 440 * Math.pow(2, ("C C#D D#E F F#G G#A A#B ".indexOf(m[1].padEnd(2)) / 2 + (m[2] - 4) * 12 - 9) / 12); };
+    const buildChipJingle = (ctx, out, at) => { // sesleri zamanlar, dört vuruşluk 16 ölçü
+      const q = 60 / CHIP_BPM, wave = (duty) => { const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) { re[k] = Math.sin(2 * Math.PI * k * duty) / (k * Math.PI); im[k] = (1 - Math.cos(2 * Math.PI * k * duty)) / (k * Math.PI); } return ctx.createPeriodicWave(re, im); };
+      const lead = wave(0.25), arp = wave(0.125);
+      const voice = (hz, t, d, vol, w) => { const o = ctx.createOscillator(), g = ctx.createGain(); w === "triangle" ? (o.type = w) : o.setPeriodicWave(w); o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.setValueAtTime(vol * 0.8, t + d * 0.6); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.01); };
+      const nb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0, v = 0; i < nd.length; i++) { if (i % 4 === 0) v = Math.random() * 2 - 1; nd[i] = v; }
+      const hit = (t, d, vol, hp) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; f.type = "highpass"; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f).connect(g).connect(out); s.start(t, 0, d + 0.01); };
+      chipMelody.split("|").forEach((bar, b) => {
+        let p = b * 4; const c = chipNotes[chipChords[b]];
+        bar.split(" ").forEach((x) => { const [n, l] = x.split(":"), t = at + p * q, d = l * q; voice(chipHz(n), t, d * 0.88, 0.2, lead); if (b > 7) voice(chipHz(n) * 2, t, d * 0.7, 0.05, arp); p += +l; });
+        for (let i = 0; i < 4; i++) {
+          const t = at + (b * 4 + i) * q; voice(chipHz(c[i % 2]), t, q * 0.8, 0.3, "triangle");
+          for (let k = 0; k < 2; k++) { voice(chipHz(c[2 + (i * 2 + k) % 3]), t + k * q / 2, q * 0.42, 0.06, arp); hit(t + k * q / 2, 0.03, 0.05, 7000); } // çıngırak
+          if (i % 2) hit(t, 0.09, 0.13, 1500);
+        }
+      });
+      ["C5", "E5", "G5", "C6"].forEach((n, i) => voice(chipHz(n), at + 16 * 4 * q + i * 0.05, 0.4, 0.09, arp));
+    };
+    const jingleBtn = document.getElementById("jingleBtn"), bgm = document.getElementById("bgmAudio");
+    const stopJingle = () => {
+      clearTimeout(chipTimer); if (chipOut) { const o = chipOut; chipOut = null; o.gain.cancelScheduledValues(0); o.gain.value = 0; setTimeout(() => o.disconnect(), 60); }
+      jingleUntil = 0; if (jingleBtn) jingleBtn.textContent = "♪ Jingle Çal";
+      if (bgmHeld) { bgmHeld = false; if (bgm) bgm.play().catch(() => {}); } // sitenin müziği kaldığı yerden sürer
+    };
     const playJingleBells = () => {
-      clearScheduledAudio(); jingleUntil = performance.now() + 6600;
-      [
-        [659.25, 0.16, 0], [659.25, 0.16, 0.2], [659.25, 0.34, 0.4], [659.25, 0.16, 0.8], [659.25, 0.16, 1], [659.25, 0.34, 1.2],
-        [659.25, 0.16, 1.6], [783.99, 0.16, 1.8], [523.25, 0.18, 2], [587.33, 0.16, 2.2], [659.25, 0.56, 2.42],
-        [698.46, 0.16, 3.12], [698.46, 0.16, 3.32], [698.46, 0.18, 3.52], [698.46, 0.16, 3.74], [698.46, 0.16, 3.94],
-        [659.25, 0.16, 4.14], [659.25, 0.16, 4.34], [659.25, 0.14, 4.54], [659.25, 0.16, 4.74], [587.33, 0.16, 4.94],
-        [587.33, 0.16, 5.14], [659.25, 0.16, 5.34], [587.33, 0.32, 5.56], [783.99, 0.54, 5.96]
-      ].forEach(([f, d, t]) => tone(f, d, "triangle", t, 0.085, true));
+      if (chipOut) return stopJingle(); const ctx = ensureAudio(); if (!ctx) return;
+      if (bgm && !bgm.paused) { bgmHeld = true; bgm.pause(); }
+      chipOut = ctx.createGain(); chipOut.gain.value = 0.55; chipOut.connect(ctx.destination);
+      buildChipJingle(ctx, chipOut, ctx.currentTime + 0.08); jingleUntil = performance.now() + CHIP_SEC * 1000; jingleBtn.textContent = "■ Durdur";
+      chipTimer = setTimeout(stopJingle, CHIP_SEC * 1000 + 300);
     };
     const playSleighBell = () => [1318, 1568, 2093].forEach((f, i) => tone(f, 0.12, "sine", i * 0.05, 0.05));
     const playRevealFanfare = (isTroll) => (isTroll ? [330, 293.66, 246.94, 196] : [523.25, 659.25, 783.99, 1046.5]).forEach((f, i) => tone(f, 0.2, isTroll ? "sawtooth" : "triangle", i * 0.09, 0.08));
@@ -200,6 +229,6 @@
 
     renderLists();
     const stopDancers = startVoxelDancers(() => (performance.now() < jingleUntil ? 1.55 : 1));
-    return () => { stopDancers(); clearScheduledAudio(); if (spinTimer) clearInterval(spinTimer); };
+    return () => { stopDancers(); stopJingle(); clearScheduledAudio(); if (spinTimer) clearInterval(spinTimer); };
   };
 })();
