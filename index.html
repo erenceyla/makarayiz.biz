@@ -26,7 +26,7 @@
   <footer>makarayiz.biz • Bir Eren Ceylan yapılanmasıdır.</footer>
 
   <script src="/assets/bg-fx.js?v=2"></script>
-  <script src="/yilbasi/cekilis.js?v=4"></script>
+  <script src="/yilbasi/cekilis.js?v=5"></script>
   <script src="/yilbasi/tombala.js?v=9"></script>
   <script src="/oyunlar/sifir-bilgi.js?v=3"></script>
   <script>
@@ -57,8 +57,8 @@
           <div class="menu-grid">
             <a class="menu-card" href="/yilbasi/" data-nav="yilbasi" data-cat="yilbasi">
               <span class="tag">Hazır</span>
-              <h2>🎄 Yılbaşı Çekilişi v2.1</h2>
-              <p>Gizli perde, 8-bit sesler, voxel elfler ve Troll Mod.</p>
+              <h2>🎄 Yılbaşı Çekilişi v3.0</h2>
+              <p>Canlı elf atölyesi, müzik kutusu sesleri ve Troll Mod.</p>
             </a>
             <a class="menu-card" href="/yilbasi/tombala/" data-nav="tombala" data-cat="yilbasi">
               <span class="tag">Hazır</span>
@@ -80,48 +80,8 @@
       `,
       yilbasi: () => `
         <div class="wrap">
-          <div class="top">
-            <a class="back" href="/" data-nav="home">← Ana Sayfa</a>
-            <div class="row">
-              <button class="btn btn-ghost" id="jingleBtn" type="button">♪ Jingle Çal</button>
-            </div>
-          </div>
-          <section class="card">
-            <div class="stage">
-              <canvas class="elf-canvas" id="elfLeft" width="80" height="80" aria-hidden="true"></canvas>
-              <h1 class="title-static">YILBAŞI ÇEKİLİŞİ</h1>
-              <canvas class="elf-canvas" id="elfRight" width="80" height="80" aria-hidden="true"></canvas>
-            </div>
-            <p class="sub">Önce adını seç, sonra gizli kura çek; sıradaki kişiye geçince perde iner.</p>
-          </section>
-          <section class="card">
-            <form class="row" id="form">
-              <input id="inp" type="text" placeholder="İsim ekle (örn: Eren)" maxlength="24" required />
-              <button class="btn btn-green" type="submit">Ekle</button>
-              <button class="btn btn-ghost" id="resetAllBtn" type="button">Tümünü Sıfırla</button>
-            </form>
-            <div class="chips" id="chips"></div>
-          </section>
-          <section class="card">
-            <div class="row" style="margin-bottom: 10px;">
-              <select id="pickerSelect" style="flex: 1; min-width: 190px;"></select>
-              <button class="btn btn-red" id="drawBtn" type="button" style="flex: 1;">GİZLİ KURA ÇEK</button>
-            </div>
-            <div class="box" id="resultBox">
-              <div class="meta" id="status">Adım 1: Açılır listeden kendini seç.</div>
-              <div class="curtain" id="curtain">🎁🔒🎁</div>
-              <div class="winner" id="winner" style="display:none;">---</div>
-              <div class="meta" id="detail"></div>
-              <div class="actions">
-                <button class="btn btn-gold" id="revealBtn" type="button" style="display:none;">Sonucu Göster</button>
-                <button class="btn btn-ghost" id="nextBtn" type="button" style="display:none;">Sıradaki Kişiye Geç (Gizle)</button>
-              </div>
-            </div>
-            <div class="foot">
-              <span>makarayiz.biz • v2.1</span>
-              <button class="stealth-troll armed" id="stealthTrollBtn" type="button" title="Gizli mod">troll: on</button>
-            </div>
-          </section>
+          <div class="top"><a class="back" href="/" data-nav="home">← Ana Sayfa</a></div>
+          <div id="cekilisKok"></div>
         </div>
       `,
       tombala: () => `
