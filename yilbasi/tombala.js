@@ -211,6 +211,8 @@ const CSS = `#tombalaRoot{color:#edf2fc;font-size:16px;line-height:1.5;font-fami
 #tombalaRoot .fly{animation:none!important}}
 #tombalaRoot button{margin:0;line-height:1.3}
 #tombalaRoot form.panel{display:block}
+#tombalaRoot #emo{display:grid;grid-template-columns:repeat(6,minmax(0,64px))}
+#tombalaRoot #emo button{padding:4px 0}
 `;
 
 window.initTombala = function () {
@@ -352,7 +354,7 @@ let V=null;
 
 /* ---- Oda durumu ---- */
 let db,uid,base=null,room='',S=null,me='',off=[],clock=0,online=false,entering=false;
-let shown=0,busy=false,held=false,claiming=false,seedShown=null,epoch=0,emoT={},goneT,prevNames={},wantEnter=false;
+let shown=0,busy=false,held=false,claiming=false,seedShown=null,epoch=0,emoT={},goneT,prevNames={},resumed=false;
 const TS=()=>firebase.database.ServerValue.TIMESTAMP, now=()=>Date.now()+clock;
 const later=(ms,f)=>{const e=epoch;return setTimeout(()=>{if(!dead&&e===epoch)f()},ms)};
 const list=o=>Object.entries(o||{}).filter(([,v])=>v!=null);
@@ -496,7 +498,8 @@ function onRoom(v){
   const P=S.players||{};
   if(!P[uid]){return leaveLocal('Lobiden çıktın.')}
   if(!P[uid].online&&online&&!P[uid].left) base.child('room/players/'+uid).update({online:true,at:TS()}).catch(()=>{});
-  if(S.phase==='lobby'){ensureCard()}
+  if(S.phase==='lobby'){ensureCard();if(first&&resumed)say('Yeniden bağlandın, kaldığın yerden devam.')}
+  resumed=false;
   if(S.phase==='game'){
     if(first||old.phase!=='game'||seedShown!==S.seed){
       epoch++;busy=false;seedShown=S.seed;show();rebuild(drawn().length);
@@ -541,7 +544,7 @@ async function connect(){
   });
 }
 function presence(){
-  const p=base.child('room/players/'+uid);p.onDisconnect().update({online:false,at:TS()});
+  const p=base.child('room/players/'+uid);p.onDisconnect().update({online:false,at:TS()}).catch(()=>{});
   if(S&&S.players&&S.players[uid])p.update({online:true,at:TS()}).catch(()=>{});
 }
 function attach(){
@@ -549,7 +552,7 @@ function attach(){
   off.push(()=>r.off('value',cb));presence();
 }
 function leaveLocal(t){
-  epoch++;off.forEach(f=>f());off=[];clearTimeout(goneT);if(base&&uid)base.child('room/players/'+uid).onDisconnect().cancel();
+  epoch++;off.forEach(f=>f());off=[];clearTimeout(goneT);if(base&&uid)base.child('room/players/'+uid).onDisconnect().cancel().catch(()=>{});
   base=null;S=null;shown=0;busy=false;seedShown=null;emoT={};claiming=false;shaking=false;auto=false;save(null);if(!dead){$('party').hidden=true;show();say(t||'')}
 }
 function player(name){return{name,card:0,online:true,at:TS()}}
@@ -590,7 +593,7 @@ async function resume(){
   try{
     await connect();await ready3D();const b=db.ref('tombala/'+o.room),v=(await b.child('room').get()).val();
     if(dead)return;if(!v||!(v.players||{})[uid]||v.players[uid].left)throw 0;
-    base=b;room=o.room;me=o.name;attach();
+    base=b;room=o.room;me=o.name;resumed=true;attach();
   }catch(e){if(!dead){save(null);say('Önceki lobi kapanmış. Yeni bir lobi kurabilirsin.')}}
   entering=false;
 }
@@ -640,7 +643,7 @@ show();resume();
 return ()=>{ // başka sayfaya geçilince: oyuncu "koptu" sayılır, dönünce kaldığı yerden devam eder
   dead=true;epoch++;clearTimeout(goneT);clearTimeout(partyT);document.removeEventListener('visibilitychange',wake);off.forEach(f=>f());
   if(db){db.ref('.info/connected').off();db.ref('.info/serverTimeOffset').off()}
-  if(base&&S){const p=base.child('room/players/'+uid);p.onDisconnect().cancel();p.update({online:false,at:TS()}).catch(()=>{})}
+  if(base&&S){const p=base.child('room/players/'+uid);p.onDisconnect().cancel().catch(()=>{});p.update({online:false,at:TS()}).catch(()=>{})}
   if(V&&V.stop)V.stop();
 };
 };
