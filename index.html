@@ -6,7 +6,7 @@
   <title>makarayiz.biz</title>
   <meta property="og:title" content="makarayiz.biz" />
   <meta property="og:site_name" content="makarayiz.biz" />
-  <link rel="stylesheet" href="/assets/hub.css" />
+  <link rel="stylesheet" href="/assets/hub.css?v=2" />
 </head>
 <body>
   <canvas id="treeCanvas"></canvas>
@@ -42,6 +42,15 @@
       codenames: "/oyunlar/codenames/"
     };
 
+    // Yayında olmayan oyunlar hangi aşamada? Bir oyun ilerleyince buradaki sözcüğü değiştirmek yeter.
+    const ASAMALAR = ["Fikir", "Tasarım", "Kodlama", "Test"];
+    const oyunAsamasi = { taboo: "Fikir", codenames: "Tasarım" };
+    const asamaBar = (oyun) => {
+      const su = ASAMALAR.indexOf(oyunAsamasi[oyun]);
+      return `<div class="asamalar" role="img" aria-label="Aşama: ${ASAMALAR[su]} (${su + 1}/${ASAMALAR.length})">${ASAMALAR.map((ad, i) =>
+        `<span class="${i < su ? "bitti" : i === su ? "simdi" : ""}">${ad}</span>`).join("")}</div>`;
+    };
+
     const views = {
       home: () => `
         <div class="hero-spacer"></div>
@@ -56,24 +65,28 @@
 
           <div class="menu-grid">
             <a class="menu-card" href="/yilbasi/" data-nav="yilbasi" data-cat="yilbasi">
-              <span class="tag">Hazır</span>
-              <h2>🎄 Yılbaşı Çekilişi v3.0</h2>
-              <p>Karakterlerden örülen elfler, 8-bit sesler ve Troll Mod.</p>
+              <span class="tag">Yayında</span>
+              <h2>🎄 Yılbaşı Çekilişi</h2>
+              <p>Elfler isimleri karıştırdı. Bakalım bu yıl kimi sevindireceksin?</p>
+              <span class="surum">v3.0</span>
             </a>
             <a class="menu-card" href="/yilbasi/tombala/" data-nav="tombala" data-cat="yilbasi">
-              <span class="tag">Hazır</span>
-              <h2>🎱 Online Tombala v3.0</h2>
-              <p>Gerçek online lobi, 3D çorap, çinko kutlamaları ve skor.</p>
+              <span class="tag">Yayında</span>
+              <h2>🎱 Online Tombala</h2>
+              <p>Nesillerin vazgeçilmez klasiği, şimdi yeniden sahnede!</p>
+              <span class="surum">v3.0</span>
             </a>
             <a class="menu-card" href="/oyunlar/taboo/" data-nav="taboo" data-cat="party">
               <span class="tag tag-soon">Yakında</span>
-              <h2>🗣️ Taboo</h2>
-              <p>Yasaklı kelimeler, takımlar ve süre sayacı.</p>
+              <h2>🗣️ LAF CAMBAZI</h2>
+              <p>Yasaklı kelimelere takılmadan, aklındakini anlatabilir misin?</p>
+              ${asamaBar("taboo")}
             </a>
             <a class="menu-card" href="/oyunlar/codenames/" data-nav="codenames" data-cat="party">
-              <span class="tag">Hazır</span>
-              <h2>🕵️ Sıfır Bilgi v1.0</h2>
-              <p>Bilgi Yok. Bağlantı Var. İki takım, tek kelimelik ipuçları.</p>
+              <span class="tag tag-soon">Yakında</span>
+              <h2>🕵️ Sıfır Bilgi</h2>
+              <p>BİLGİ YOK. BAĞLANTI VAR.</p>
+              ${asamaBar("codenames")}
             </a>
           </div>
         </section>
@@ -98,8 +111,9 @@
           <div class="top"><a class="back" href="/" data-nav="home">← Ana Sayfa</a></div>
           <section class="card">
             <span class="tag tag-soon">Yakında</span>
-            <h1 class="title-static" style="text-align:left; margin-top:6px;">TABOO</h1>
-            <p class="sub">Parti Oyunları menüsündeki modül ayrı dosya olarak hazırlanıyor.</p>
+            <h1 class="title-static" style="text-align:left; margin-top:6px;">LAF CAMBAZI</h1>
+            <p class="sub">Yasaklı kelimelere takılmadan, aklındakini anlatabilir misin?</p>
+            ${asamaBar("taboo")}
           </section>
         </div>
       `,
