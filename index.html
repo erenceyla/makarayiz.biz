@@ -6,7 +6,7 @@
   <title>makarayiz.biz</title>
   <meta property="og:title" content="makarayiz.biz" />
   <meta property="og:site_name" content="makarayiz.biz" />
-  <link rel="stylesheet" href="/assets/hub.css?v=2" />
+  <link rel="stylesheet" href="/assets/hub.css?v=3" />
 </head>
 <body>
   <canvas id="treeCanvas"></canvas>
@@ -41,13 +41,18 @@
       codenames: "/oyunlar/codenames/"
     };
 
-    // Yayında olmayan oyunlar hangi aşamada? Bir oyun ilerleyince buradaki sözcüğü değiştirmek yeter.
-    const ASAMALAR = ["Fikir", "Tasarım", "Kodlama", "Test"];
-    const oyunAsamasi = { taboo: "Fikir", codenames: "Tasarım" };
-    const asamaBar = (oyun) => {
-      const su = ASAMALAR.indexOf(oyunAsamasi[oyun]);
-      return `<div class="asamalar" role="img" aria-label="Aşama: ${ASAMALAR[su]} (${su + 1}/${ASAMALAR.length})">${ASAMALAR.map((ad, i) =>
-        `<span class="${i < su ? "bitti" : i === su ? "simdi" : ""}">${ad}</span>`).join("")}</div>`;
+    // Yayında olmayan oyunların toplam ilerlemesi (%). Her aşama barın dörtte biri: 0-25 Fikir, 25-50 Tasarım, 50-75 Kodlama, 75-100 Test.
+    const ASAMALAR = [["Fikir", "#ffc83d"], ["Tasarım", "#ff8c1a"], ["Kodlama", "#ff6652"], ["Test", "#ff6fa3"]];
+    const oyunIlerleme = { taboo: 15, codenames: 40 };
+    const asamaBar = (oyun, aciklama, sinif = "") => {
+      const yuzde = oyunIlerleme[oyun], su = Math.min(3, Math.floor(yuzde / 25));
+      return `<div class="asama">
+        <div class="asama-ust"><p class="${sinif}">${aciklama}</p><span style="color:${ASAMALAR[su][1]}">%${yuzde}</span></div>
+        <div class="asama-bar" role="img" aria-label="Toplam ilerleme yüzde ${yuzde}, şu anki aşama: ${ASAMALAR[su][0]}">${ASAMALAR.map(([, renk], i) =>
+          `<i style="width:${Math.max(0, Math.min(25, yuzde - i * 25))}%;background:${renk}"></i>`).join("")}</div>
+        <div class="asama-adlar">${ASAMALAR.map(([ad, renk], i) =>
+          `<span${i <= su ? ` style="color:${renk}"` : ""}>${ad}${i < su || yuzde >= 100 ? " ✓" : ""}</span>`).join("")}</div>
+      </div>`;
     };
 
     const views = {
@@ -78,14 +83,12 @@
             <a class="menu-card" href="/oyunlar/taboo/" data-nav="taboo" data-cat="party">
               <span class="tag tag-soon">Yakında</span>
               <h2>🗣️ Laf Cambazı</h2>
-              <p>Yasaklı kelimelere takılmadan, aklındakini anlatabilir misin?</p>
-              ${asamaBar("taboo")}
+              ${asamaBar("taboo", "Yasaklı kelimelere takılmadan, aklındakini anlatabilir misin?")}
             </a>
             <a class="menu-card" href="/oyunlar/codenames/" data-nav="codenames" data-cat="party">
               <span class="tag tag-soon">Yakında</span>
               <h2>🕵️ Sıfır Bilgi</h2>
-              <p>BİLGİ YOK. BAĞLANTI VAR.</p>
-              ${asamaBar("codenames")}
+              ${asamaBar("codenames", "BİLGİ YOK. BAĞLANTI VAR.")}
             </a>
           </div>
         </section>
@@ -111,8 +114,7 @@
           <section class="card">
             <span class="tag tag-soon">Yakında</span>
             <h1 class="title-static" style="text-align:left; margin-top:6px;">Laf Cambazı</h1>
-            <p class="sub">Yasaklı kelimelere takılmadan, aklındakini anlatabilir misin?</p>
-            ${asamaBar("taboo")}
+            ${asamaBar("taboo", "Yasaklı kelimelere takılmadan, aklındakini anlatabilir misin?", "sub")}
           </section>
         </div>
       `,
@@ -122,8 +124,7 @@
           <section class="card">
             <span class="tag tag-soon">Yakında</span>
             <h1 class="title-static" style="text-align:left; margin-top:6px;">SIFIR BİLGİ</h1>
-            <p class="sub">BİLGİ YOK. BAĞLANTI VAR.</p>
-            ${asamaBar("codenames")}
+            ${asamaBar("codenames", "BİLGİ YOK. BAĞLANTI VAR.", "sub")}
           </section>
         </div>
       `
